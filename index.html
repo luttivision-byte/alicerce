@@ -67,7 +67,7 @@ pre.out{white-space:pre-wrap;background:#fbfaf7;border:1px solid var(--line);bor
 <script>
 /* ====================== CONFIGURAÇÃO ====================== */
 var CFG = {
-  // Cole aqui o endereço do seu formulário no Formspree, por exemplo https://formspree.io/f/abcdwxyz
+  // Cole aqui o endereço do seu Formspree, por exemplo https://formspree.io/f/abcdwxyz
   ENDPOINT: "https://formspree.io/f/meakpqeg",
   // Envia um envio parcial ao terminar estes capítulos (cada envio conta no limite mensal do Formspree). Vazio = nenhum.
   PARCIAL_APOS_CAPITULOS: [4],
@@ -75,7 +75,7 @@ var CFG = {
   VIDEO_URL: "",
   // Pergunta nova sobre quem é a pessoa ajudada (cliente, profissional começando ou que já atua). Veja o aviso na entrega.
   USAR_PERGUNTA_DE_NIVEL: true,
-  CHAVE: "formulario_produto_v1"
+  CHAVE: "mapa_produto_v1"
 };
 var TESTE = CFG.ENDPOINT.indexOf("SEU_ID") >= 0;
 
@@ -384,7 +384,7 @@ function compilar(ateCap){
 
 /* ====================== ENVIO ====================== */
 function enviar(etapa, ateCap){
-  var payload={_subject:"Respostas do formulário ("+etapa+"): "+S.nome, etapa:etapa, session_id:S.sid, nome:S.nome, email:S.email,
+  var payload={_subject:"Respostas do mapa ("+etapa+"): "+S.nome, etapa:etapa, session_id:S.sid, nome:S.nome, email:S.email,
     caminho:camin(), nivel_publico:nivel(), habilidade:hab(), respostas:compilar(ateCap)};
   if(TESTE) { window.__ultimoEnvio=payload; return Promise.resolve(true); }
   return fetch(CFG.ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(payload)})
