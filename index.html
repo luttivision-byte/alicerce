@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desenhe o seu produto digital</title>
+<title>Monte o mapa do seu infoproduto</title>
 <style>
 :root{
   --bg:#faf7f2; --card:#ffffff; --ink:#2b2b2b; --muted:#6d6a64; --line:#e4ded4;
@@ -252,7 +252,7 @@ var STEPS = [
 var VIDEO_ROTEIRO = [
  "Antes de a gente falar de produto, eu preciso conhecer a sua história. Porque um infoproduto que não conta uma história e não promove uma transformação de verdade é só mais um no mercado digital. E não é isso que a gente vai construir aqui.",
  "Essa ferramenta foi construída com o meu olhar e os meus valores: transformar o seu conhecimento em um produto que muda a vida de alguém e que pode vender sem depender da sua presença o tempo todo. Seja para parar de trocar a sua hora por dinheiro, seja para somar uma nova renda ao que você já faz, seja para ter mais tempo de qualidade com a sua família.",
- "E eu te peço uma coisa: trata esse formulário como o início do sucesso do seu projeto. O início da sua liberdade de tempo, de parar de vender a sua hora. Por isso responde com paciência, sem pressa. Essa é uma etapa muito importante, e a qualidade do seu resultado depende dela. É respondendo com calma que a gente constrói algo realmente alinhado com a sua história de vida e com os seus objetivos, um produto escalável, pronto para vender e feito para despertar o interesse de quem precisa dele. Resposta corrida gera produto genérico, e genérico a gente não faz aqui.",
+ "E eu te peço uma coisa: trata esse mapa como o início do sucesso do seu projeto. O início da sua liberdade de tempo, de parar de vender a sua hora. Por isso responde com paciência, sem pressa. Essa é uma etapa muito importante, e a qualidade do seu resultado depende dela. É respondendo com calma que a gente constrói algo realmente alinhado com a sua história de vida e com os seus objetivos, um produto escalável, pronto para vender e feito para despertar o interesse de quem precisa dele. Resposta corrida gera produto genérico, e genérico a gente não faz aqui.",
  "Então não responde pensando em texto bonito. Me conta a sua história como você contaria para alguém que quer aprender com você. É a partir daí que vamos ter uma base sólida para construir o seu produto, como um alicerce."
 ];
 
@@ -464,7 +464,7 @@ function render(deepJustShown){
     var cb=el("input",{type:"checkbox",id:"consent"}); cb.checked=!!S.consent;
     card.appendChild(el("label",{class:"chk"},[cb,el("span",{text:"Suas respostas serão usadas para desenhar o seu produto e podem ser guardadas para melhorar a ferramenta. Ao continuar, você concorda."})]));
     card.appendChild(el("div",{class:"err",id:"err"}));
-    card.appendChild(navBtns(step,"Começar",function(){
+    card.appendChild(navBtns(step,"Construir o meu alicerce",function(){
       var nm=n.value.trim(), em=m.value.trim();
       var ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
       if(!nm||!ok||!cb.checked){ document.getElementById("err").textContent = !nm?"Escreve o seu nome.":(!ok?"Confere o e-mail, parece que está incompleto.":"Para continuar, marca a caixa de aceite."); return; }
@@ -598,7 +598,7 @@ function chips(list, sel, onchange){
 
 function renderFinal(card, step){
   card.appendChild(el("h1",{text:"Pronto, você terminou."}));
-  card.appendChild(el("p",{text:"Agora eu analiso tudo o que você me contou, e é a partir daí que o seu produto vai ser desenhado: com a sua história, as suas habilidades e o seu jeito, e não um produto genérico. Você recebe o resultado por e-mail em até 72 horas. Ele chega como um documento completo, com o que ensinar, para quem, o que o produto promete, como entregar, a oferta e o passo a passo para começar a vender."}));
+  card.appendChild(el("p",{text:"Agora eu analiso tudo o que você me contou, e é a partir daí que o seu infoproduto vai ser desenhado: com a sua carreira, a sua experiência, as suas habilidades, a sua história e o seu jeito, e não um infoproduto genérico. Você recebe o resultado por e-mail em até 72 horas a partir do envio das suas respostas. Ele chega como um documento completo, com o que ensinar, para quem, o que o infoproduto promete, como entregar, a oferta e o passo a passo para começar a vender."}));
   var status=el("p",{class:"note",id:"status"});
   card.appendChild(status);
   function mostrarTeste(){
