@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alicerce: seu conhecimento pode valer mais do que a sua hora</title>
+<meta name="description" content="Descubra qual infoproduto você pode construir a partir da sua experiência. Receba o seu Projeto Estratégico de Infoproduto em até 72 horas depois de concluir o seu mapa.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#242422;--mut:#6b6a64;--green:#3d5a50;--dark:#26423a;--terra:#d4684a;--sand:#ecd6b4;--line:#e6dfd2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .5em;color:var(--ink)}
+h1{font-size:clamp(32px,6.4vw,50px)}
+h2{font-size:clamp(25px,4.6vw,34px)}
+p{margin:0 0 1em}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.hero{padding:56px 0 48px;border-top:0;background:var(--dark);color:#faf4ea}
+.hero h1{color:#faf4ea}
+.hero .tag{font:700 14px/1 sans-serif;letter-spacing:.16em;color:var(--sand);margin-bottom:22px}
+.hero p{color:#e8e1d3;font-size:19px}
+.btn{display:inline-block;background:var(--terra);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:17px 30px;border-radius:999px;box-shadow:0 6px 18px rgba(212,104,74,.28);transition:transform .15s,background .15s}
+.btn:hover{background:#c0553a;transform:translateY(-2px)}
+.center{text-align:center}
+.lead{font-size:19px}
+ul.q,ul.p{padding:0;margin:0 0 1.2em;list-style:none}
+ul.q li,ul.p li{padding:12px 0 12px 34px;position:relative;border-bottom:1px solid var(--line)}
+ul.q li:before{content:"?";position:absolute;left:0;top:11px;width:22px;height:22px;border-radius:50%;background:var(--sand);color:var(--dark);font:700 14px/22px sans-serif;text-align:center}
+ul.p li:before{content:"";position:absolute;left:4px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.big{font-family:Georgia,serif;font-size:clamp(22px,4vw,27px);line-height:1.35;color:var(--dark);font-weight:700;border-left:4px solid var(--terra);padding:4px 0 4px 18px;margin:28px 0}
+ol.steps{list-style:none;padding:0;margin:0 0 28px;counter-reset:s}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px 20px 70px;margin-bottom:14px;position:relative}
+ol.steps li:before{content:counter(s);position:absolute;left:20px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;font:700 18px/36px Georgia,serif;text-align:center}
+ol.steps b{display:block;font-family:Georgia,serif;font-size:19px;margin-bottom:2px}
+.items{display:grid;gap:12px;margin:0 0 24px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.item b{font-family:Georgia,serif;font-size:18px;display:block}
+.item span{color:var(--mut);font-size:16px}
+.price{background:var(--card);border:2px solid var(--green);border-radius:22px;padding:38px 26px;text-align:center}
+.price .brand{font:700 14px/1 sans-serif;letter-spacing:.16em;color:var(--green);margin-bottom:12px}
+.price .v{font:700 64px/1 Georgia,serif;margin:6px 0 4px}
+.price ul{display:inline-block;text-align:left;margin:16px 0 22px;padding:0;list-style:none}
+.price li{padding:5px 0 5px 28px;position:relative;font-size:16px}
+.price li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.small{color:var(--mut);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+summary{cursor:pointer;padding:16px 20px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;font-size:22px;line-height:1;color:var(--terra)}
+details[open] summary:after{content:"–"}
+details p{padding:0 20px 16px;margin:0;color:#3a3a37}
+.guar{background:var(--sand);border-radius:18px;padding:28px;text-align:center}
+.guar h2{margin-bottom:8px}
+footer{padding:34px 0 90px;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(250,247,242,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 16px;text-align:center;z-index:9;display:none}
+.sticky .btn{padding:13px 24px;font-size:16px;width:100%;max-width:420px}
+@media(max-width:700px){.sticky{display:block}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+<div class="wrap">
+<div class="tag">ALICERCE</div>
+<h1>Seu conhecimento pode valer mais do que a sua hora.</h1>
+<p>Descubra qual infoproduto você pode construir a partir da sua experiência e crie uma nova fonte de receita que não dependa da sua presença a cada venda.</p>
+<p>Você recebe o seu Projeto Estratégico de Infoproduto por e-mail, em até 72 horas depois de concluir o seu mapa.</p>
+<p style="margin-top:28px"><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Até que ponto os seus ganhos dependem da sua presença?</h2>
+<p>Você passou anos acumulando experiência. Na sua profissão, no seu negócio ou na vida real, cuidando, organizando, orientando, resolvendo.</p>
+<p>Mesmo assim, o que você ganha ainda pode estar preso ao seu tempo e à sua disponibilidade. E o tempo tem limite.</p>
+<p>O que você já sabe fazer, e faz todos os dias, pode virar um infoproduto que continua vendendo sem que você esteja presente em cada venda. Uma nova possibilidade de renda, construída sobre o que você já domina, sem abandonar o que faz hoje e sem começar uma nova carreira.</p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Você sabe muito. O que, exatamente, poderia virar um infoproduto?</h2>
+<p>Talvez você já tenha pensado em vender o que sabe pela internet. E, quando pensa nisso, as dúvidas aparecem:</p>
+<ul class="q">
+<li>Qual dos assuntos que domino poderia virar um infoproduto?</li>
+<li>Quem pagaria por isso?</li>
+<li>Devo ensinar outras profissionais ou atender um público diferente?</li>
+<li>Preciso de um curso completo ou posso começar com algo mais simples?</li>
+<li>Quanto posso cobrar?</li>
+<li>O que faz sentido para os meus objetivos e para a minha rotina?</li>
+</ul>
+<p>Talvez você tenha várias ideias e nenhuma certeza de qual vale a pena. Ou talvez ainda não tenha enxergado o que já existe dentro da sua própria experiência.</p>
+<div class="big">Antes de pensar em como criar e vender, existe uma decisão: qual infoproduto construir.</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Conheça o Alicerce</h2>
+<p class="lead">O Alicerce transforma a sua experiência, as suas habilidades e os seus objetivos em um projeto de infoproduto feito para você. Ele define o que você pode ensinar, para quem, em que formato, com que promessa e como começar a vender.</p>
+<p>Não é uma fórmula pronta. Duas pessoas com experiências parecidas recebem projetos diferentes, porque a escolha leva em conta também a sua rotina, a sua disponibilidade e o seu jeito de trabalhar.</p>
+<div class="big">O infoproduto precisa caber na sua vida, e não o contrário.</div>
+<p class="center"><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>O que acontece nos bastidores</h2>
+<p>Antes de desenvolver um infoproduto para uma cliente, eu faço uma análise: da trajetória, das habilidades, dos diferenciais e dos objetivos dela. É essa análise que define o formato, o conteúdo, o posicionamento e o preço.</p>
+<p>Transformei esse processo em uma experiência acessível, o mapa do Alicerce, para quem quer um produto próprio e ainda precisa de direção para começar.</p>
+<p>Agora você pode ter essa análise sem contratar um desenvolvimento completo.</p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>O que você vai receber</h2>
+<p class="lead"><b>Seu Projeto Estratégico de Infoproduto</b>, desenvolvido para você e reunindo as decisões que faltam para começar.</p>
+<div class="items">
+<div class="item"><b>1. Definição do infoproduto</b><span>O que faz sentido criar a partir da sua experiência, e por que essa oportunidade apareceu para você.</span></div>
+<div class="item"><b>2. Público comprador</b><span>Para quem ele é, o que essa pessoa precisa e por que pagaria.</span></div>
+<div class="item"><b>3. Proposta de valor</b><span>A transformação que o seu infoproduto entrega e como comunicá-la.</span></div>
+<div class="item"><b>4. Formato</b><span>O modelo mais adequado ao seu objetivo, à sua disponibilidade e ao seu jeito de trabalhar.</span></div>
+<div class="item"><b>5. Nome</b><span>Três sugestões alinhadas à proposta.</span></div>
+<div class="item"><b>6. Preço</b><span>Uma faixa sugerida, considerando formato, público e proposta.</span></div>
+<div class="item"><b>7. Primeiros passos para vender</b><span>Como transformar o projeto em uma oferta e apresentá-la ao mercado.</span></div>
+</div>
+<div class="big">Você sai sabendo o que criar, para quem e por quê.</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Um infoproduto que nasce das suas possibilidades</h2>
+<p>Saber um assunto não significa que você precise gravar um curso tradicional. Dependendo da sua experiência, dos seus objetivos e de quem você quer atender, outros formatos podem fazer mais sentido, e mais rápido.</p>
+<p>É isso que o Alicerce avalia antes de definir o seu projeto. A escolha não depende só do que você sabe ensinar, mas também do que você quer construir.</p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Como funciona</h2>
+<ol class="steps">
+<li><b>Você monta o seu mapa.</b>Em 30 a 40 minutos, por escrito e no seu tempo, você conta sobre a sua experiência, as suas habilidades, os seus diferenciais e os seus objetivos. Pode parar e continuar depois, no mesmo aparelho.</li>
+<li><b>Eu analiso e desenvolvo o seu projeto.</b>A partir da minha metodologia, com apoio de inteligência artificial e revisão individual antes da entrega.</li>
+<li><b>Você recebe o seu Projeto Estratégico de Infoproduto.</b>Por e-mail, em até 72 horas depois de concluir o seu mapa.</li>
+</ol>
+<p class="center"><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Para quem é o Alicerce</h2>
+<ul class="p">
+<li>Para quem quer transformar experiência em um produto próprio.</li>
+<li>Para quem quer uma renda que não dependa só das horas trabalhadas.</li>
+<li>Para quem quer entrar no mercado digital sem abandonar o que faz hoje.</li>
+<li>Para quem tem muitas possibilidades e quer saber qual escolher.</li>
+<li>Para quem tem experiência de vida real, e não só de carreira, e quer transformá-la em algo que paga.</li>
+<li>Para quem quer começar com clareza, e não no escuro.</li>
+</ul>
+<p>Você não precisa chegar com uma ideia pronta.</p>
+<div class="big">Descobrir essa ideia faz parte do processo.</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Antes de investir na criação, descubra o que vale criar</h2>
+<p>Criar um infoproduto exige decisões, tempo e dinheiro: escolher o conteúdo, definir o formato, produzir, montar a oferta, vender. Todas dependem de uma decisão anterior, a escolha do infoproduto.</p>
+<p>Dentro da sua experiência podem existir oportunidades que você ainda não considerou. Formatos mais simples de fazer, públicos diferentes do que você imaginava, formas de vender o que você sabe que você ainda não explorou.</p>
+<p>O Alicerce ajuda você a enxergá-las antes de produzir, para que o seu tempo e o seu dinheiro vão para algo escolhido com estratégia.</p>
+</div>
+</section>
+
+<section id="comprar">
+<div class="wrap">
+<h2 class="center">Comece a construir algo seu</h2>
+<div class="price">
+<div class="brand">ALICERCE</div>
+<p>A sua experiência transformada em um Projeto Estratégico de Infoproduto.</p>
+<ul>
+<li>A definição do seu infoproduto</li>
+<li>O público que vai comprar</li>
+<li>A proposta de valor e o formato</li>
+<li>Três sugestões de nome</li>
+<li>A faixa de preço sugerida</li>
+<li>Os primeiros passos para vender</li>
+</ul>
+<p class="small" style="margin:0">Investimento único de</p>
+<div class="v">R$ 67</div>
+<p class="small">À vista, ou em 12x de R$ 6,93.</p>
+<p><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></p>
+<p class="small" style="margin:0">Projeto entregue em até 72 horas depois de concluir o seu mapa.<br>Compra segura pela Hotmart.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<div class="guar">
+<h2>Sua compra protegida</h2>
+<p style="margin:0">Você tem 7 dias, a partir da compra, para pedir o reembolso integral.</p>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Perguntas frequentes</h2>
+<details><summary>Preciso já ter uma ideia de infoproduto?</summary><p>Não. O Alicerce foi feito justamente para encontrar as possibilidades que já existem na sua experiência.</p></details>
+<details><summary>Preciso ter uma profissão específica?</summary><p>Não. A análise considera a sua experiência, as suas habilidades e os seus objetivos, venham da carreira, de um negócio ou da vida real.</p></details>
+<details><summary>Preciso ter muitos seguidores?</summary><p>Não. O projeto é feito para a sua realidade de hoje, seja qual for o tamanho da sua audiência.</p></details>
+<details><summary>Preciso gravar vídeos ou aparecer?</summary><p>Não necessariamente. Existem formatos que não pedem isso, e as suas preferências entram na análise.</p></details>
+<details><summary>Já tenho uma ideia. O Alicerce serve para mim?</summary><p>Sim. A sua ideia entra na análise, junto com outras possibilidades que aparecem no seu perfil.</p></details>
+<details><summary>Quanto tempo preciso dedicar ao mapa?</summary><p>Em média, de 30 a 40 minutos. É o suficiente para reunir o que preciso para fazer um projeto alinhado a você.</p></details>
+<details><summary>Quem desenvolve o meu projeto?</summary><p>Eu, a partir da minha metodologia de análise, com apoio de inteligência artificial e revisão individual antes da entrega.</p></details>
+<details><summary>Vou receber um infoproduto pronto para vender?</summary><p>Você recebe o projeto estratégico do seu infoproduto, com as decisões principais definidas para orientar a construção e a venda.</p></details>
+<details><summary>Como recebo o meu projeto?</summary><p>Por e-mail, em até 72 horas depois de concluir o seu mapa.</p></details>
+</div>
+</section>
+
+<section>
+<div class="wrap center">
+<h2>O que você já construiu pode ir mais longe</h2>
+<p>A sua experiência pode ir além dos atendimentos, dos serviços e das horas que exigem a sua presença. Pode virar um produto seu e abrir novas possibilidades para a sua atuação.</p>
+<p>Tudo começa com uma decisão: descobrir qual infoproduto faz sentido para você.</p>
+<p style="margin-top:26px"><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></p>
+</div>
+</section>
+
+<footer>
+<div class="wrap"><b style="letter-spacing:.16em;color:var(--green)">ALICERCE</b><br>O início da construção do seu infoproduto.</div>
+</footer>
+
+<div class="sticky"><a class="btn" href="https://pay.hotmart.com/L109125029W">Construa o seu alicerce</a></div>
+
+</body>
+</html>
