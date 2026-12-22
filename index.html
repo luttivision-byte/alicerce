@@ -252,7 +252,7 @@ var STEPS = [
 var VIDEO_ROTEIRO = [
  "Antes de a gente falar de produto, eu preciso conhecer a sua história. Porque um infoproduto que não conta uma história e não promove uma transformação de verdade é só mais um no mercado digital. E não é isso que a gente vai construir aqui.",
  "Essa ferramenta foi construída com o meu olhar e os meus valores: transformar o seu conhecimento em um produto que muda a vida de alguém e que pode vender sem depender da sua presença o tempo todo. Seja para parar de trocar a sua hora por dinheiro, seja para somar uma nova renda ao que você já faz, seja para ter mais tempo de qualidade com a sua família.",
- "E eu te peço uma coisa: trata esse mapa como o início do sucesso do seu projeto. O início da sua liberdade de tempo, de parar de vender a sua hora. Por isso responde com paciência, sem pressa. Essa é uma etapa muito importante, e a qualidade do seu resultado depende dela. É respondendo com calma que a gente constrói algo realmente alinhado com a sua história de vida e com os seus objetivos, um produto escalável, pronto para vender e feito para despertar o interesse de quem precisa dele. Resposta corrida gera produto genérico, e genérico a gente não faz aqui.",
+ "E eu te peço uma coisa: trata esse mapa como o início do sucesso do seu projeto. O início da sua liberdade de tempo, de parar de vender a sua hora. Por isso responde com paciência, sem pressa. Essa é uma etapa muito importante, e a qualidade do seu projeto depende dela. É respondendo com calma que a gente constrói algo realmente alinhado com a sua história de vida e com os seus objetivos, um produto escalável, pronto para vender e feito para despertar o interesse de quem precisa dele. Resposta corrida gera produto genérico, e genérico a gente não faz aqui.",
  "Então não responde pensando em texto bonito. Me conta a sua história como você contaria para alguém que quer aprender com você. É a partir daí que vamos ter uma base sólida para construir o seu produto, como um alicerce."
 ];
 
@@ -455,12 +455,12 @@ function render(deepJustShown){
   }
   if(k==="dados"){
     card.appendChild(el("h1",{text:"Antes de começar"}));
-    card.appendChild(el("p",{text:"Preciso só de duas informações para o resultado chegar até você."}));
+    card.appendChild(el("p",{text:"Preciso só de duas informações para o projeto chegar até você."}));
     var n=el("input",{type:"text",id:"nome",autocomplete:"name"}); n.value=S.nome||"";
     var m=el("input",{type:"email",id:"email",autocomplete:"email"}); m.value=S.email||"";
     card.appendChild(el("label",{class:"l",for:"nome"},["Nome"])); card.appendChild(n);
     card.appendChild(el("label",{class:"l",for:"email"},["E-mail usado na compra"])); card.appendChild(m);
-    card.appendChild(el("p",{class:"note",text:"É para este e-mail que o seu resultado será enviado."}));
+    card.appendChild(el("p",{class:"note",text:"É para este e-mail que o seu projeto será enviado."}));
     var cb=el("input",{type:"checkbox",id:"consent"}); cb.checked=!!S.consent;
     card.appendChild(el("label",{class:"chk"},[cb,el("span",{text:"Suas respostas serão usadas para desenhar o seu produto e podem ser guardadas para melhorar a ferramenta. Ao continuar, você concorda."})]));
     card.appendChild(el("div",{class:"err",id:"err"}));
@@ -598,7 +598,7 @@ function chips(list, sel, onchange){
 
 function renderFinal(card, step){
   card.appendChild(el("h1",{text:"Pronto, você terminou."}));
-  card.appendChild(el("p",{text:"Agora eu analiso tudo o que você me contou, e é a partir daí que o seu infoproduto vai ser desenhado: com a sua carreira, a sua experiência, as suas habilidades, a sua história e o seu jeito, e não um infoproduto genérico. Você recebe o resultado por e-mail em até 72 horas a partir do envio das suas respostas. Ele chega como um documento completo, com o que ensinar, para quem, o que o infoproduto promete, como entregar, a oferta e o passo a passo para começar a vender."}));
+  card.appendChild(el("p",{text:"Agora eu analiso tudo o que você me contou, e é a partir daí que o seu infoproduto vai ser desenhado: com a sua carreira, a sua experiência, as suas habilidades, a sua história e o seu jeito, e não um infoproduto genérico. Você recebe o seu projeto por e-mail em até 72 horas a partir do envio das suas respostas. Ele chega como um documento completo, com o que ensinar, para quem, o que o infoproduto promete, como entregar, a oferta e o passo a passo para começar a vender."}));
   var status=el("p",{class:"note",id:"status"});
   card.appendChild(status);
   function mostrarTeste(){
