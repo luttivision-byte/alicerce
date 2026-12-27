@@ -69,6 +69,7 @@ pre.out{white-space:pre-wrap;background:#fbfaf7;border:1px solid var(--line);bor
 var CFG = {
   // Cole aqui o endereço do seu Formspree, por exemplo https://formspree.io/f/abcdwxyz
   ENDPOINT: "https://formspree.io/f/meakpqeg",
+  MAKE: "https://hook.eu1.make.com/vx6uhy9j292nz8vwg2r792sn22wia33b",
   // Envia um envio parcial ao terminar estes capítulos (cada envio conta no limite mensal do Formspree). Vazio = nenhum.
   PARCIAL_APOS_CAPITULOS: [4],
   // Endereço de incorporação do vídeo (YouTube, Vimeo, Panda etc.). Vazio = mostra o texto do roteiro.
@@ -387,8 +388,10 @@ function enviar(etapa, ateCap){
   var payload={_subject:"Respostas do mapa ("+etapa+"): "+S.nome, etapa:etapa, session_id:S.sid, nome:S.nome, email:S.email,
     caminho:camin(), nivel_publico:nivel(), habilidade:hab(), respostas:compilar(ateCap)};
   if(TESTE) { window.__ultimoEnvio=payload; return Promise.resolve(true); }
-  return fetch(CFG.ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify(payload)})
-    .then(function(r){return r.ok;}).catch(function(){return false;});
+  var corpo=JSON.stringify(payload);
+  var pForm=fetch(CFG.ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:corpo}).then(function(r){return r.ok;}).catch(function(){return false;});
+  var pMake=fetch(CFG.MAKE,{method:"POST",headers:{"Content-Type":"application/json"},body:corpo}).then(function(r){return r.ok;}).catch(function(){return false;});
+  return Promise.all([pForm,pMake]).then(function(v){return v[0]||v[1];});
 }
 
 /* ====================== NAVEGAÇÃO ====================== */
