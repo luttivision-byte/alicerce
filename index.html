@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#faf7f2; --card:#ffffff; --ink:#2b2b2b; --muted:#6d6a64; --line:#e4ded4;
-  --accent:#3f5b4f; --accent-ink:#ffffff; --soft:#eef2ef; --warn:#8a4b2a;
+  --accent:#850f16; --accent-ink:#ffffff; --soft:#f8eeec; --warn:#8a4b2a;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
@@ -55,6 +55,7 @@ pre.out{white-space:pre-wrap;background:#fbfaf7;border:1px solid var(--line);bor
   max-height:340px;overflow:auto;font-size:13px}
 .video{position:relative;padding-top:56.25%;margin-bottom:16px}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.rodape{text-align:center;font-size:13px;color:var(--muted);margin-top:28px}
 @media(max-width:480px){.card{padding:20px 16px}h1{font-size:23px}}
 </style>
 </head>
@@ -62,6 +63,7 @@ pre.out{white-space:pre-wrap;background:#fbfaf7;border:1px solid var(--line);bor
 <div class="wrap">
   <div class="top"><div class="bar"><i id="prog"></i></div><div class="chap" id="chap"></div></div>
   <div id="stage"></div>
+  <footer class="rodape">© 2026 Jéssica Lutti. Todos os direitos reservados.</footer>
 </div>
 
 <script>
@@ -103,12 +105,15 @@ function nivel(){ return escM("q3_1").join("; ") || "-"; }
 /* só um assunto por linha; se veio tudo em uma linha, separa por vírgula */
 function itens(v){ var l=(v||"").split(/[\n;]+/).map(function(x){return x.trim();}).filter(Boolean);
   if(l.length===1) l=l[0].split(/,+/).map(function(x){return x.trim();}).filter(Boolean); return l; }
-function lista(){ var a=S.a[isC()?"q2_C1":"q2_D1"]; var o=[]; itens(a&&a.v).forEach(function(x){ x=x.slice(0,90); if(o.indexOf(x)<0) o.push(x); }); return o.slice(0,15); }
+function lista(){ var a=S.a[isC()?"q2_C1":"q2_D1"]; var o=[]; itens(a&&a.v).forEach(function(x){ if(o.indexOf(x)<0) o.push(x); }); return o.slice(0,15); }
+/* escolha longa ou em forma de frase: pede um resumo antes de usar nas perguntas */
+function escolhido(){ var a=S.a[isC()?"q2_C3":"q2_D3"]; return (semIdeia() && a && a.c && a.c!=="__outro") ? a.c : ""; }
+function precisaResumo(){ var c=escolhido(); return c.length>40 || /^(eu|também|tambem|tenho|sou|sei|faço|faco|dou|trabalho|gosto|já|ja)\s/i.test(c); }
 /* assunto sempre lido da resposta do caminho atual */
 function assunto(){
   var a, h="";
   if(comIdeia()){ a=S.a.q2_A2; h=(a&&a.v)||""; }
-  else if(semIdeia()){ a=S.a[isC()?"q2_C3":"q2_D3"]; if(a) h = a.c==="__outro" ? (a.v||"") : (a.c||""); }
+  else if(semIdeia()){ a=S.a[isC()?"q2_C3":"q2_D3"]; if(a) h = a.c==="__outro" ? (a.v||"") : (precisaResumo() ? ((S.a.q2_res||{}).v||"") : (a.c||"")); }
   h=h.trim().replace(/[.;,]+$/,""); if(!h) return "esse assunto";
   if(h.length>1 && h.charAt(0)!==h.charAt(0).toLowerCase() && h.charAt(1)===h.charAt(1).toLowerCase()) h=h.charAt(0).toLowerCase()+h.slice(1);
   return h;
@@ -165,6 +170,8 @@ var STEPS = [
    help:"Escreva um assunto por linha. Exemplo: preparar marmitas, organizar a casa, rotina de sono dos filhos."},
  {id:"q2_D2",n:"2.D2",ch:2,kind:"text",show:isD,q:"Qual dificuldade você já resolveu na sua vida e outras pessoas também enfrentam? Como você resolveu?"},
  {id:"q2_D3",n:"2.D3",ch:2,kind:"pick",outro:true,show:isD,q:"Qual desses assuntos você explicaria com mais segurança para outra pessoa?"},
+
+ {id:"q2_res",n:"2.R",ch:2,kind:"curto",show:precisaResumo,q:"Resuma esse assunto em poucas palavras.",help:"Exemplo: tratamento de melasma, marmitas para a semana."},
 
  /* Para todas */
  {id:"q2_1",n:"2.1",ch:2,kind:"text",q:comAssunto("Qual é sua experiência prática com [assunto] e há quanto tempo?"),
@@ -243,10 +250,15 @@ var STEPS = [
  {id:"q8_1",n:"8.1",ch:8,kind:"multi",q:"Onde você consegue alcançar pessoas que poderiam se interessar por esse assunto?",
    opts:["Instagram","Outra rede social","Clientes ou pacientes atuais","Contatos profissionais","Lista de e-mail","Contatos ou grupos de WhatsApp com autorização para comunicação","Outro canal","Ainda não tenho acesso a esse público"],
    exclusive:["Ainda não tenho acesso a esse público"],campos:{"Outra rede social":"Qual rede social?","Outro canal":"Qual canal?"}},
- {id:"q8_2",n:"8.2",ch:8,kind:"choice",q:comAssunto("Você já publica conteúdo sobre [assunto]?"),opts:["Não publico","Publico ocasionalmente","Publico toda semana","Publico com frequência ao longo da semana"]},
+ {id:"q8_2t",n:"8.2",ch:8,kind:"multi",q:"Que tipo de conteúdo você já publica?",
+   opts:["Não publico","Divulgo meus atendimentos ou serviços","Mostro resultados ou bastidores do meu trabalho","Ensino ou explico assuntos da minha área","Outro"],
+   exclusive:["Não publico"],campos:{"Outro":"Qual?"}},
+ {id:"q8_2f",n:"8.2b",ch:8,kind:"choice",show:function(){ var c=escM("q8_2t"); return c.length>0 && c.indexOf("Não publico")<0; },
+   q:"Com que frequência você publica?",opts:["Ocasionalmente","Toda semana","Várias vezes por semana"]},
  {id:"q8_3",n:"8.3",ch:8,kind:"choice",q:"Como você se dispõe a aparecer na divulgação?",opts:["Posso aparecer em vídeos","Prefiro começar aos poucos","Prefiro voz, tela ou demonstrações","Não quero aparecer"]},
  {id:"q8_4",n:"8.4",ch:8,kind:"choice",q:"Quanto tempo por semana você pode dedicar à divulgação e às vendas?",opts:["Até 2 horas","De 3 a 5 horas","De 6 a 10 horas","Mais de 10 horas","Minha disponibilidade varia"]},
  {id:"q8_5",n:"8.5",ch:8,kind:"choice",q:"Qual valor você tem disponível para testar anúncios neste início?",opts:["Tenho um valor aproximado","Não tenho orçamento para anúncios agora","Ainda não defini um valor"],campos:{"Tenho um valor aproximado":"Valor aproximado em reais"}},
+ {id:"confirma",ch:8,kind:"confirma"},
  {id:"final",ch:8,kind:"final"}
 ];
 
@@ -345,7 +357,29 @@ function enviar(etapa, ateCap){
   var corpo=JSON.stringify(payload);
   var pForm=fetch(CFG.ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:corpo}).then(function(r){return r.ok;}).catch(function(){return false;});
   var pMake=fetch(CFG.MAKE,{method:"POST",headers:{"Content-Type":"application/json"},body:corpo}).then(function(r){return r.ok;}).catch(function(){return false;});
-  return Promise.all([pForm,pMake]).then(function(v){return v[0]||v[1];});
+  return Promise.all([pForm,comLimite(pMake,8000,true)]).then(function(v){return v[0]||v[1];});
+}
+
+/* ====================== CONFERÊNCIA DA COMPRA ====================== */
+function comLimite(p,ms,v){ return Promise.race([p,new Promise(function(r){ setTimeout(function(){ r(v); },ms); })]); }
+function conferirCompra(email){
+  return comLimite(fetch(CFG.MAKE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({etapa:"conferir",email:email})})
+    .then(function(r){ return r.text(); }).then(function(t){ return t.indexOf("compra=true")>=0 ? "sim" : (t.indexOf("compra=false")>=0 ? "nao" : "falha"); })
+    .catch(function(){ return "falha"; }),12000,"falha");
+}
+var falhas=0;
+function exigirCompra(email,seguir){
+  var er=document.getElementById("err"), b=document.getElementById("next"), rot=b.textContent;
+  if((S.compraOk||"")===email.toLowerCase()){ seguir(); return; }
+  er.textContent=""; b.disabled=true; b.textContent="Conferindo o e-mail...";
+  conferirCompra(email).then(function(r){
+    b.disabled=false; b.textContent=rot;
+    if(r==="sim"){ falhas=0; S.compraOk=email.toLowerCase(); save(); seguir(); return; }
+    if(r==="nao"){ er.textContent="Não encontramos nenhuma compra com este e-mail. Confira se é o mesmo que você usou na Hotmart e se está escrito certinho. Se você acabou de comprar, espere alguns minutos e tente de novo."; return; }
+    falhas++;
+    if(falhas>=3){ falhas=0; seguir(); return; }
+    er.textContent="Não consegui conferir o e-mail agora. Confira a sua internet e tente de novo.";
+  });
 }
 
 /* ====================== NAVEGAÇÃO ====================== */
@@ -400,8 +434,8 @@ function render(){
     var n=el("input",{type:"text",id:"nome",autocomplete:"name"}); n.value=S.nome||"";
     var m=el("input",{type:"email",id:"email",autocomplete:"email"}); m.value=S.email||"";
     card.appendChild(el("label",{class:"l",for:"nome"},["Nome"])); card.appendChild(n);
-    card.appendChild(el("label",{class:"l",for:"email"},["E-mail usado na compra"])); card.appendChild(m);
-    card.appendChild(el("p",{class:"note",text:"É para este e-mail que o seu projeto será enviado."}));
+    card.appendChild(el("label",{class:"l",for:"email"},["E-mail da sua compra na Hotmart"])); card.appendChild(m);
+    card.appendChild(el("p",{class:"note",style:"margin-top:10px",text:"Precisa ser o mesmo e-mail que você usou para comprar. É com ele que o seu projeto é liberado e é para ele que será enviado."}));
     var cb=el("input",{type:"checkbox",id:"consent"}); cb.checked=!!S.consent;
     card.appendChild(el("label",{class:"chk"},[cb,el("span",{text:"Suas respostas serão usadas para desenhar o seu produto e podem ser guardadas para melhorar a ferramenta. Ao continuar, você concorda."})]));
     card.appendChild(el("div",{class:"err",id:"err"}));
@@ -409,7 +443,7 @@ function render(){
       var nm=n.value.trim(), em=m.value.trim();
       var ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
       if(!nm||!ok||!cb.checked){ document.getElementById("err").textContent = !nm?"Escreve o seu nome.":(!ok?"Confere o e-mail, parece que está incompleto.":"Para continuar, marca a caixa de aceite."); return; }
-      S.nome=nm; S.email=em; S.consent=true; save(); proximo(step);
+      exigirCompra(em,function(){ S.nome=nm; S.email=em; S.consent=true; save(); proximo(step); });
     },true));
     return;
   }
@@ -418,6 +452,21 @@ function render(){
     if(CFG.VIDEO_URL){ card.appendChild(el("div",{class:"video"},[el("iframe",{src:CFG.VIDEO_URL,allow:"autoplay; fullscreen; picture-in-picture",allowfullscreen:"true",title:"Vídeo de abertura"})])); }
     else { VIDEO_ROTEIRO.forEach(function(p){ card.appendChild(el("p",{text:p})); }); }
     card.appendChild(navBtns(step,"Continuar",function(){ proximo(step); }));
+    return;
+  }
+  if(k==="confirma"){
+    card.appendChild(el("h1",{text:"Confirme o seu e-mail"}));
+    card.appendChild(el("p",{text:"O seu projeto será enviado para este e-mail. Confira se é o mesmo da sua compra na Hotmart e se está escrito certinho."}));
+    var ce=el("input",{type:"email",id:"email2",autocomplete:"email"}); ce.value=S.email||"";
+    card.appendChild(el("label",{class:"l",for:"email2"},["E-mail da sua compra na Hotmart"])); card.appendChild(ce);
+    card.appendChild(el("p",{class:"note",style:"margin-top:12px",text:"Se quiser rever alguma resposta, use o botão Voltar. Tudo o que você respondeu fica salvo."}));
+    card.appendChild(el("div",{class:"err",id:"err"}));
+    card.appendChild(navBtns(step,"Confirmar e enviar",function(){
+      var em=ce.value.trim(), er=document.getElementById("err");
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ er.textContent="Confere o e-mail, parece que está incompleto."; return; }
+      if(S.done && em.toLowerCase()===(S.enviadoPara||S.email||"").toLowerCase()){ er.textContent="Suas respostas já foram enviadas para este e-mail."; return; }
+      exigirCompra(em,function(){ S.email=em; S.done=false; save(); proximo(step); });
+    }));
     return;
   }
   if(k==="final"){ renderFinal(card, step); return; }
@@ -513,11 +562,15 @@ function renderFinal(card, step){
     box.appendChild(el("button",{class:"btn",type:"button",style:"margin-top:10px",onclick:function(){ try{navigator.clipboard.writeText(compilar(8));}catch(e){} }},["Copiar texto"]));
     card.appendChild(box);
   }
-  if(S.done){ status.textContent="Suas respostas foram enviadas."; mostrarTeste(); return; }
+  function fim(){
+    status.textContent="Suas respostas foram enviadas para "+S.email+".";
+    if(!document.getElementById("corrigir")) card.appendChild(el("button",{id:"corrigir",class:"btn ghost",type:"button",onclick:function(){ ir("confirma"); }},["Corrigir o e-mail"]));
+  }
+  if(S.done){ fim(); mostrarTeste(); return; }
   status.textContent="Enviando as suas respostas...";
   function tentar(){
     enviar("final",8).then(function(ok){
-      if(ok){ S.done=true; save(); status.textContent="Suas respostas foram enviadas."; var r=document.getElementById("retry"); if(r) r.remove(); mostrarTeste(); }
+      if(ok){ S.done=true; S.enviadoPara=S.email; save(); fim(); var r=document.getElementById("retry"); if(r) r.remove(); mostrarTeste(); }
       else {
         status.textContent="Não consegui enviar agora. Suas respostas estão guardadas neste aparelho. Confere a internet e tenta de novo.";
         if(!document.getElementById("retry")) card.appendChild(el("button",{id:"retry",class:"btn",type:"button",onclick:function(){ status.textContent="Enviando as suas respostas..."; tentar(); }},["Tentar de novo"]));
