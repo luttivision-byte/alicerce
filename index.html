@@ -74,179 +74,179 @@ var CFG = {
   PARCIAL_APOS_CAPITULOS: [4],
   // Endereço de incorporação do vídeo (YouTube, Vimeo, Panda etc.). Vazio = mostra o texto do roteiro.
   VIDEO_URL: "",
-  // Pergunta nova sobre quem é a pessoa ajudada (cliente, profissional começando ou que já atua). Veja o aviso na entrega.
-  USAR_PERGUNTA_DE_NIVEL: true,
-  CHAVE: "mapa_produto_v1"
+  CHAVE: "mapa_produto_v2"
 };
 var TESTE = CFG.ENDPOINT.indexOf("SEU_ID") >= 0;
 
 /* ====================== TEXTOS E PERGUNTAS ====================== */
-var CAPS = {0:"Início",1:"Sua história é a ponte",2:"O que você sabe ensinar?",3:"Para quem isso faz diferença?",
-  4:"O que ela busca e a transformação",5:"O seu jeito de ensinar",6:"Seu jeito de aparecer e de entregar",7:"A oferta",8:"Caminho de venda"};
-
-var APL = ["Em mim mesma","Na minha família ou em pessoas próximas","Em clientes, pacientes ou alunas","No meu trabalho do dia a dia","Ainda não apliquei"];
-var APL_DEEP = ["Como era antes, o que você fez e o que mudou na sua vida?",
-  "Quem você ajudou, sem nome, com que problema e o que mudou?",
-  "Quem era, em que ponto estava e o que mudou?",
-  "O que você resolve na sua rotina que outras pessoas da sua área têm dificuldade de fazer?",
-  "O que você já tentou na prática, mesmo que pequeno?"];
-var EXEMPLOS_IDEIA = ["quero ensinar outras médicas a conduzir esse tratamento com mais segurança",
-  "quero ensinar psicólogas a estruturar o atendimento online",
-  "quero ensinar advogadas a fazer o primeiro atendimento sem parecer que estão vendendo"];
+var CAPS = {0:"Início",1:"Sua trajetória e seus objetivos",2:"Seus conhecimentos e possibilidades",3:"Quem pode aprender com você",
+  4:"O que esse conhecimento pode transformar",5:"Como você trabalha e ensina",6:"Sua disponibilidade para produzir e entregar",
+  7:"Referências para a oferta",8:"Sua realidade para começar a vender"};
 
 var S; /* estado */
 
-function aplSel(){ var a = S.a.q2_A3 || S.a.q2_C4; return (a && a.c) ? a.c : []; }
-function aplDeep(){ var s = aplSel(); for (var i=0;i<APL.length;i++){ if (s.indexOf(APL[i])>=0) return APL_DEEP[i]; } return APL_DEEP[0]; }
-function soEmMim(){ var s = aplSel(); return s.length===1 && s[0]===APL[0]; }
-function nivel(){ if(!CFG.USAR_PERGUNTA_DE_NIVEL) return "cliente"; var a=S.a.q3_0; if(!a||!a.c) return "cliente";
-  if (a.c.indexOf("começando")>=0) return "inicio"; if (a.c.indexOf("já atua")>=0) return "atua"; return "cliente"; }
-function hab(){ var h = S.skill; if(!(h && h.trim())) return "isso que você ensina"; h=h.trim();
-  if(h.length>1 && h.charAt(0)===h.charAt(0).toUpperCase() && h.charAt(1)===h.charAt(1).toLowerCase()) h=h.charAt(0).toLowerCase()+h.slice(1); return h; }
-var camin = function(){ var a=S.a.q2_0; return a && a.c ? a.c : ""; };
-var isA = function(){return camin()==="A"}, isB=function(){return camin()==="B"}, isC=function(){return camin()==="C"}, isD=function(){return camin()==="D"};
-var isAB = function(){return isA()||isB()}, isCD=function(){return isC()||isD()};
-function idadeSo(v){ return /\b\d{2}\s*(a|e|-|até)\s*\d{2}\s*anos\b/i.test(v) && v.trim().length < 200; }
-function itens(v){ return v.split(/[\n;,]+/).map(function(x){return x.trim()}).filter(Boolean); }
+function esc(id){ var a=S.a[id]; return (a && a.c) ? a.c : ""; }
+function escM(id){ var a=S.a[id]; return (a && a.c && a.c.slice) ? a.c : []; }
+var comProf = function(){ return esc("q1_0")==="Sim"; };
+var camin = function(){ return esc("q2_0"); };
+var comIdeia = function(){ return camin()==="A" || camin()==="B"; };
+var isB = function(){ return camin()==="B"; };
+var semIdeia = function(){ return camin()==="C" || camin()==="D"; };
+var isC = function(){ return semIdeia() && comProf(); };
+var isD = function(){ return semIdeia() && !comProf(); };
+function rota(){
+  if(comIdeia()) return isB() ? "Tem uma ideia, com dúvidas" : "Tem uma ideia";
+  if(!semIdeia()) return "-";
+  return (camin()==="C" ? "Tem várias possibilidades" : "Ainda não identificou o que ensinar")+(comProf()?", com profissão":", sem profissão ou fora da área");
+}
+function nivel(){ return escM("q3_1").join("; ") || "-"; }
+/* só um assunto por linha; se veio tudo em uma linha, separa por vírgula */
+function itens(v){ var l=(v||"").split(/[\n;]+/).map(function(x){return x.trim();}).filter(Boolean);
+  if(l.length===1) l=l[0].split(/,+/).map(function(x){return x.trim();}).filter(Boolean); return l; }
+function lista(){ var a=S.a[isC()?"q2_C1":"q2_D1"]; var o=[]; itens(a&&a.v).forEach(function(x){ x=x.slice(0,90); if(o.indexOf(x)<0) o.push(x); }); return o.slice(0,15); }
+/* assunto sempre lido da resposta do caminho atual */
+function assunto(){
+  var a, h="";
+  if(comIdeia()){ a=S.a.q2_A2; h=(a&&a.v)||""; }
+  else if(semIdeia()){ a=S.a[isC()?"q2_C3":"q2_D3"]; if(a) h = a.c==="__outro" ? (a.v||"") : (a.c||""); }
+  h=h.trim().replace(/[.;,]+$/,""); if(!h) return "esse assunto";
+  if(h.length>1 && h.charAt(0)!==h.charAt(0).toLowerCase() && h.charAt(1)===h.charAt(1).toLowerCase()) h=h.charAt(0).toLowerCase()+h.slice(1);
+  return h;
+}
+function comAssunto(t){ return function(){ return t.replace("[assunto]", assunto()); }; }
 
-var P_INFO = function(id,ch,titulo,paras){ return {id:id,ch:ch,kind:"info",titulo:titulo,paras:paras}; };
+var P_INFO = function(id,ch,paras){ return {id:id,ch:ch,kind:"info",titulo:"Capítulo "+ch+": "+CAPS[ch],paras:paras}; };
 
 var STEPS = [
  {id:"dados",ch:0,kind:"dados"},
  {id:"video",ch:0,kind:"video"},
 
  /* ---------- Capítulo 1 ---------- */
- P_INFO("c1_intro",1,"Capítulo 1: Sua história é a ponte",[
-   "Escreve um resumo da sua história profissional. Não precisa ser bonito, precisa ser verdade.",
-   "Se travar, começa assim: “Eu comecei quando...”, “Um momento que me marcou foi...” ou “Na minha vida, isso significou...”"]),
- {id:"q1_1",n:"1.1",ch:1,kind:"text",q:"Como você chegou onde está.",min:120,deep:"Conta uma cena: onde você estava e o que aconteceu naquele momento."},
- {id:"q1_2",n:"1.2",ch:1,kind:"text",q:"Um acontecimento que marcou a sua carreira.",min:80,deep:"O que mudou depois disso?"},
- {id:"q1_3",n:"1.3",ch:1,kind:"text",q:"Como a sua carreira se mistura com a sua família e a sua vida real. Só o que você quiser compartilhar.",opt:true,help:"Esta pergunta é opcional."},
- {id:"q1_4",n:"1.4",ch:1,kind:"choicetext",q:"Em que momento você sentiu que o que faz hoje não é mais suficiente ou que chegou num limite?",
-   opts:["Limite de ganho","Mais tempo com a família","Cansei","Se eu não estiver presente, o dinheiro para","Outro motivo"],tlabel:"Explica com as suas palavras."},
+ P_INFO("c1_intro",1,["Vamos começar pela sua experiência e pelo que você deseja construir. Considere sua formação, sua atuação profissional, seus negócios e outras experiências relevantes.",
+   "Você não precisa escrever uma história longa: responda com as informações que considera importantes."]),
+ {id:"q1_0",n:"1.0",ch:1,kind:"choice",q:"Você tem uma profissão ou área de atuação?",opts:["Sim","Não, ou não estou trabalhando na área agora"]},
+ {id:"q1_1p",n:"1.1",ch:1,kind:"text",show:comProf,q:"Qual é sua área de atuação e como você construiu sua experiência nela?",
+   help:"Você pode mencionar formação, especializações, tempo de atuação, trabalhos, negócios ou experiências práticas."},
+ {id:"q1_1s",n:"1.1",ch:1,kind:"text",show:function(){return !comProf();},q:"O que faz parte da sua rotina hoje e quais experiências você já teve?",
+   help:"Pode ser trabalho, casa, família, estudos ou algo que você faz por conta própria."},
+ {id:"q1_2",n:"1.2",ch:1,kind:"text",q:"Quais experiências, conquistas ou mudanças você considera mais importantes na sua trajetória?",
+   help:"Pode ser uma especialização, um projeto, uma mudança de área, um negócio ou outra experiência relevante. Se não houver algo específico, pode informar."},
+ {id:"q1_3",n:"1.3",ch:1,kind:"multi",q:"O que você deseja conquistar ao criar um infoproduto?",
+   opts:["Criar uma nova fonte de receita","Depender menos de atendimentos ou serviços","Transformar minha experiência em algo que outras pessoas possam aprender","Alcançar mais pessoas","Ter mais flexibilidade na rotina","Outro objetivo"],
+   campos:{"Outro objetivo":"Qual?"}},
+ {id:"q1_4",n:"1.4",ch:1,kind:"text",q:"O que aconteceu para você querer essa mudança agora?",help:"Por exemplo, agenda cheia, limite de ganho, pouco tempo com a família ou cansaço."},
 
  /* ---------- Capítulo 2 ---------- */
- P_INFO("c2_intro",2,"Capítulo 2: O que você sabe ensinar?",[
-   "Agora vamos sair da sua história e olhar para a prática. Você não precisa ser a maior especialista do mercado. Precisa saber fazer alguma coisa que já mudou algo na sua vida, ou na vida de alguém, e que você conseguiria ensinar para outra pessoa.",
-   "Não pensa em curso ainda. Pensa no que você já faz.",
-   "Se você já chegou aqui com uma ideia na cabeça, ótimo, traz ela. A gente não vai jogar a sua ideia fora. Vamos olhar para ela juntas, ver se ela se sustenta na sua história e na sua prática, e estruturar a partir dela. Mesmo que você já tenha uma ideia, a gente vai olhar os seus outros potenciais também. Às vezes o produto mais forte não é o primeiro que veio à cabeça, é o que está do lado, naquilo que você já faz e as pessoas já te pedem."]),
- {id:"q2_0",n:"2.0",ch:2,kind:"choice",q:"Você já chegou aqui com alguma ideia do que quer ensinar?",
-   opts:["Já tenho uma ideia","Tenho uma ideia, mas não sei se funciona","Ainda não sei, ou tenho várias ideias","Não vejo nada que eu saiba ensinar"],codes:["A","B","C","D"]},
+ P_INFO("c2_intro",2,["Agora vamos identificar os conhecimentos e as experiências que podem dar origem ao seu infoproduto.",
+   "Você pode chegar com uma ideia definida, com várias possibilidades ou sem saber ainda o que criar."]),
+ {id:"q2_0",n:"2.0",ch:2,kind:"choice",q:"Você já tem uma ideia do que gostaria de ensinar?",
+   opts:["Sim, tenho uma ideia","Tenho uma ideia, mas ainda tenho dúvidas","Tenho várias possibilidades","Ainda não identifiquei o que poderia ensinar"],codes:["A","B","C","D"]},
 
- /* Caminhos A e B */
- {id:"q2_A1",n:"2.A1",ch:2,kind:"text",show:isAB,q:"Qual é a sua ideia? Escreve do seu jeito, como você explicaria para alguém que quer aprender com você.",min:80,
-   deep:"Me conta com mais detalhe: o que você ensinaria e para quem?",deepNovo:true,phEx:true},
- {id:"q2_A1b",n:"2.A1b",ch:2,kind:"skillshort",show:isAB,q:"Em poucas palavras, qual é a habilidade por trás dessa ideia?",help:"Por exemplo: atendimento online, cardápio semanal, posicionamento no Instagram.",novo:true},
- {id:"q2_B1",n:"2.B1",ch:2,kind:"choice",show:isB,q:"O que te faz duvidar dessa ideia?",opts:["Nunca ensinei","Não sei se alguém compraria","Não sei para quem é","Não sei o formato"]},
- {id:"q2_A2",n:"2.A2",ch:2,kind:"choicetext",show:isAB,q:"De onde veio essa ideia?",opts:["Eu já faço isso","Aprendi e quero ensinar","Vi alguém fazendo","É um sonho antigo"],tlabel:"Me conta um pouco."},
- {id:"q2_A3",n:"2.A3",ch:2,kind:"aplicou",show:isAB},
- {id:"q2_A4",n:"2.A4",ch:2,kind:"text",show:isAB,q:"Que resultado isso já deu, para você ou para alguém? Me conta um caso concreto, com antes e depois.",min:120,deep:aplDeep},
- {id:"q2_A5",n:"2.A5",ch:2,kind:"text",show:isAB,q:"Alguém já te pediu ajuda com isso, ou já pagou por isso? Quem, em que situação?"},
- {id:"q2_A6",n:"2.A6",ch:2,kind:"text",show:isAB,q:"Se você fosse ensinar isso para alguém que está um passo atrás de você nesse assunto, o que ela precisa entender primeiro? Lista os passos na ordem que você ensinaria.",min:120,deep:"Quais seriam os 3 primeiros passos que você ensinaria?"},
- {id:"q2_A7",n:"2.A7",ch:2,kind:"text",show:isAB,q:"Tem alguma parte dessa ideia que você não domina, ou não quer ensinar?",help:"Pode responder “nenhuma”.",cls:"short"},
- {id:"q2_A8a",n:"2.A8",ch:2,kind:"text",show:isAB,q:"Além dessa ideia, o que mais você sabe fazer bem?"},
- {id:"q2_A8b",n:"2.A8",ch:2,kind:"text",show:isAB,q:"O que as pessoas mais te pedem ajuda ou conselho?"},
- {id:"q2_A8c",n:"2.A8",ch:2,kind:"text",show:isAB,q:"O que você faz repetido no seu trabalho que já virou automático?"},
+ /* Com ideia */
+ {id:"q2_A1",n:"2.A1",ch:2,kind:"text",show:comIdeia,q:"Qual assunto você gostaria de ensinar e o que pretende ajudar alguém a aprender ou fazer?"},
+ {id:"q2_A2",n:"2.A2",ch:2,kind:"curto",show:comIdeia,q:"Resuma esse assunto em poucas palavras.",help:"Exemplo: tratamento de melasma, marmitas para a semana."},
+ {id:"q2_A3",n:"2.A3",ch:2,kind:"choice",show:comIdeia,q:"O que levou você a considerar essa ideia?",
+   opts:["Faz parte da minha atuação","Já ensinei ou fui procurada para explicar esse assunto","Desenvolvi esse conhecimento por meio de estudos e prática","Identifiquei uma necessidade que poderia atender","Outro motivo"],campos:{"Outro motivo":"Qual?"}},
+ {id:"q2_A4",n:"2.A4",ch:2,kind:"choice",show:isB,q:"O que ainda deixa você em dúvida sobre essa ideia?",
+   opts:["Se existe interesse em comprar","Quem seria o público","Se tenho experiência suficiente para ensinar","Como transformar o assunto em produto","Outro ponto"],campos:{"Outro ponto":"Qual?"}},
+ {id:"q2_A5",n:"2.A5",ch:2,kind:"text",show:comIdeia,q:"Além dessa ideia, quais outros conhecimentos, habilidades ou especialidades você domina?",
+   help:"Considere sua formação, os serviços que presta, os processos que conduz e outras experiências relevantes."},
 
- /* Escada */
- {id:"q2_D1",n:"escada 1",ch:2,kind:"text",show:isD,q:"O que você faz bem em casa, com filhos ou na rotina, e que outras pessoas já te pediram para ensinar?"},
- {id:"q2_D2",n:"escada 2",ch:2,kind:"text",show:isD,q:"Qual foi um problema difícil da sua vida que você resolveu e que outras pessoas ainda enfrentam?"},
- {id:"q2_D3",n:"escada 3",ch:2,kind:"text",show:isD,q:"Se você começasse uma nova carreira amanhã, em que seria?"},
+ /* Sem ideia definida, com profissão */
+ {id:"q2_C1",n:"2.C1",ch:2,kind:"text",show:isC,q:"Quais conhecimentos, habilidades ou especialidades você domina hoje?",
+   help:"Considere sua formação, sua atuação profissional, os serviços que presta, os processos que conduz e outras experiências relevantes. Liste um assunto por linha."},
+ {id:"q2_C2",n:"2.C2",ch:2,kind:"text",show:isC,q:"Sobre quais desses assuntos você costuma ser procurada pela sua experiência?",
+   help:"Considere dúvidas ou solicitações de clientes, pacientes, colegas, equipes ou pessoas que procuram aprender com você.",none:"Ainda não percebi isso"},
+ {id:"q2_C3",n:"2.C3",ch:2,kind:"pick",show:isC,q:"Qual dos conhecimentos que você listou gostaria de explorar primeiro como possibilidade de infoproduto?",
+   help:"Essa escolha será investigada junto das demais respostas. Ela ainda não define a recomendação final."},
 
- /* Caminho C */
- {id:"q2_C1",n:"2.C1",ch:2,kind:"text",show:isC,q:"O que você sabe fazer bem hoje? Lista tudo, mesmo o que parece simples. Pode ser do trabalho, da casa, da maternidade, de um hobby.",
-   help:"Escreve um item por linha.",shortFn:function(v){return itens(v).length<2;},deep:"Escreve mais 2 coisas, mesmo as que parecem simples: de casa, dos filhos, do trabalho.",cls:"short"},
- {id:"q2_C2",n:"2.C2",ch:2,kind:"text",show:isC,q:"O que as pessoas mais te pedem ajuda ou conselho?"},
- {id:"q2_C3",n:"2.C3",ch:2,kind:"text",show:isC,q:"O que você faz repetido, toda semana, que para você já virou automático?"},
- {id:"q2_C4",n:"2.C4",ch:2,kind:"aplicou",show:isCD},
- {id:"q2_C5",n:"2.C5",ch:2,kind:"text",show:isCD,q:"Dessas coisas, qual já mudou algo na sua vida ou na vida de alguém? Me conta o resultado concreto.",min:120,deep:aplDeep},
- {id:"q2_C6",n:"2.C6",ch:2,kind:"text",show:isCD,q:"Qual delas você conseguiria explicar passo a passo para alguém que está um passo atrás de você, sem estar junto? Em seguida, lista os passos na ordem.",min:120,
-   deep:"Quais seriam os 3 primeiros passos que você explicaria?",deepNovo:true},
- {id:"q2_C7",n:"2.C7",ch:2,kind:"text",show:isCD,q:"O que você não quer ensinar, ou não se sente segura para ensinar?",help:"Pode responder “nenhuma”.",cls:"short"},
- {id:"q2_C8",n:"2.C8",ch:2,kind:"skillpick",show:isCD,novo:true},
+ /* Sem ideia definida, sem profissão */
+ {id:"q2_D1",n:"2.D1",ch:2,kind:"text",show:isD,q:"O que você faz bem na sua rotina, em casa, com a família ou em trabalhos que já teve?",
+   help:"Escreva um assunto por linha. Exemplo: preparar marmitas, organizar a casa, rotina de sono dos filhos."},
+ {id:"q2_D2",n:"2.D2",ch:2,kind:"text",show:isD,q:"Qual dificuldade você já resolveu na sua vida e outras pessoas também enfrentam? Como você resolveu?"},
+ {id:"q2_D3",n:"2.D3",ch:2,kind:"pick",outro:true,show:isD,q:"Qual desses assuntos você explicaria com mais segurança para outra pessoa?"},
+
+ /* Para todas */
+ {id:"q2_1",n:"2.1",ch:2,kind:"text",q:comAssunto("Qual é sua experiência prática com [assunto] e há quanto tempo?"),
+   help:"Conte como utiliza esse conhecimento na sua atuação ou na sua experiência pessoal.",none:"Estudei o assunto, mas ainda não tenho experiência prática"},
+ {id:"q2_2",n:"2.2",ch:2,kind:"campos",q:"Pense em uma vez em que você usou esse conhecimento e deu resultado.",
+   partes:["Qual era a necessidade?","O que você fez?","O que aconteceu depois?"],help:"Não informe nomes nem dados que identifiquem outras pessoas.",none:"Ainda não tenho um resultado para relatar"},
+ {id:"q2_3",n:"2.3",ch:2,kind:"text",cls:"short",q:"Existe alguma parte desse assunto que você não domina, não deseja ensinar ou que exige uma habilitação específica?",help:"Pode responder que não."},
 
  /* ---------- Capítulo 3 ---------- */
- P_INFO("c3_intro",3,"Capítulo 3: Para quem isso faz diferença?",[
-   "Agora que a gente sabe o que você sabe ensinar, vamos descobrir para quem isso faz mais diferença.",
-   "Não é para todo mundo. É para uma pessoa específica, que está um passo atrás de você nesse assunto e tem um problema real que você sabe resolver. Pode ser a sua cliente ou paciente, uma profissional começando, ou uma colega que já atua e quer melhorar."]),
- {id:"q3_0",n:"3.0",ch:3,kind:"choice",show:function(){return CFG.USAR_PERGUNTA_DE_NIVEL;},novo:true,
-   q:"Pensando na pessoa que você quer ajudar, ela é:",
-   opts:["Cliente ou paciente, quem precisa do resultado","Profissional começando na área","Profissional que já atua e quer melhorar"]},
- {id:"q3_1",n:"3.1",ch:3,kind:"text",min:120,
-   q:function(){ return soEmMim() ? "Pensa em quem está hoje na situação em que você estava antes. Quem é essa pessoa e onde ela trava?"
-      : "Você já ajudou alguém assim? Me conta quem era, sem nome: o que ela fazia, em que momento estava."; },
-   shortFn:function(v){ return v.trim().length<120 || idadeSo(v); },
-   deep:"Essa pessoa fazia o quê da vida e em que ponto ela estava travada?"},
- {id:"q3_2",n:"3.2",ch:3,kind:"text",min:120,q:"Em que situação essa pessoa está quando ela mais precisa disso? Me conta a cena do dia a dia dela.",deep:"Descreve um dia em que isso apareceu para ela, como uma cena."},
- {id:"q3_4",n:"3.4",ch:3,kind:"text",q:"Quem você não quer atender ou ensinar? Perfil que não combina com você, que exige avaliação individual, ou que você não se sente segura para ajudar."},
- {id:"q3_5",n:"3.5",ch:3,kind:"choice",q:"Essa pessoa conseguiria aplicar o que você ensina sem você estar junto dela o tempo todo?",opts:["Sim, sozinha","Com alguma orientação","Não, precisa de acompanhamento"]},
+ P_INFO("c3_intro",3,["Vamos conhecer as pessoas que podem se beneficiar desse conhecimento.",
+   "Se ainda não souber quem seria o público, informe isso. A definição fará parte da análise do Alicerce."]),
+ {id:"q3_1",n:"3.1",ch:3,kind:"multi",q:comAssunto("Na sua experiência, quem costuma precisar de conhecimentos sobre [assunto]?"),
+   opts:["Pessoas que precisam aplicar esse conhecimento na própria vida","Clientes ou pacientes que precisam de orientações","Profissionais começando na área","Profissionais que já atuam e querem se aperfeiçoar","Equipes ou empresas","Outro público","Ainda não sei"],
+   exclusive:["Ainda não sei"],campos:{"Outro público":"Qual?"}},
+ {id:"q3_2",n:"3.2",ch:3,kind:"text",q:"Você já atendeu, orientou ou ensinou pessoas desse público? Em qual contexto?",none:"Ainda não tive essa experiência"},
+ {id:"q3_3",n:"3.3",ch:3,kind:"text",cls:"short",q:"Existe algum público que você não deseja atender ou que exige conhecimentos ou acompanhamento que você não pode oferecer?",help:"Pode responder que não."},
 
  /* ---------- Capítulo 4 ---------- */
- P_INFO("c4_intro",4,"Capítulo 4: O que ela busca e a transformação",[
-   "Já definimos a pessoa que você vai ajudar. Agora imagine-se no lugar dela, antes de ela conhecer o seu trabalho.",
-   "Ela tem um problema, uma dor, alguma coisa que trava a vida ou o trabalho dela, e é por isso que ela procuraria você. É essa dor que a gente vai deixar clara agora, com as palavras dela, do jeito que ela falaria.",
-   "Não precisa usar termo técnico. Pensa no que ela te diria se sentasse na sua frente e desabafasse."]),
- {id:"q4_1",n:"4.1",ch:4,kind:"dor",min:80,deep:"Escreve como ela falaria: “Eu não consigo...”, “Eu perco...”."},
- {id:"q4_2",n:"4.2",ch:4,kind:"text",q:"Quando esse problema aparece? Em que momento do dia, do trabalho ou da vida dela? Acontece toda semana, todo dia?"},
- {id:"q4_3",n:"4.3",ch:4,kind:"text",q:function(){ return nivel()==="atua" ? "O que ela já estudou ou testou?" : "O que ela já tentou fazer para resolver, e por que não resolveu?"; }},
- {id:"q4_4",n:"4.4",ch:4,kind:"choicetext",multi:true,min:80,
-   q:function(){ return nivel()==="atua" ? "Se ela não se atualizar, o que ela perde ou deixa de oferecer?" : "Se nada mudar, o que continua acontecendo com ela? O que ela perde, ou o que piora?"; },
-   opts:["Tempo","Dinheiro","Energia e cansaço","Confiança","Tempo com a família","Crescimento na carreira"],tlabel:"Explica com as suas palavras.",
-   deep:"Me dá um exemplo do dia a dia de como isso aparece.",deepNovo:true},
- P_INFO("c4b_intro",4,"A transformação",[
-   "Agora vamos ao coração do seu produto: a transformação. Ninguém compra um curso, uma aula ou um passo a passo. A pessoa compra a mudança que aquilo gera na vida ou no trabalho dela. Então a gente precisa deixar essa mudança clara: de onde ela sai, para onde ela vai, e o que você pode prometer com verdade, a partir do que você já viveu e já fez.",
-   "Sem exagero. Promessa que você não sustenta vira problema depois. Promessa clara e real é o que desperta interesse em quem precisa."]),
- {id:"q4_5",n:"4.5",ch:4,kind:"text",q:"Se ela resolvesse isso, qual seria a primeira mudança que ela perceberia na prática?"},
- {id:"q4_6",n:"4.6",ch:4,kind:"text",min:80,q:"E depois de aplicar o que você ensina, como fica a rotina, o trabalho ou a vida dela? O que ela passa a fazer, ou deixa de fazer?",
-   deep:"Confiança para fazer o quê, em que situação? O que ela passa a fazer que hoje não faz?"},
- {id:"q4_7",n:"4.7",ch:4,kind:"choicetext",q:"Em quanto tempo essa primeira mudança pode aparecer, de forma realista, pelo que você já viu?",opts:["Dias","Semanas","Meses","Depende do caso"],tlabel:"Se quiser, explica.",textOpt:true},
- {id:"q4_8",n:"4.8",ch:4,kind:"text",q:"Que resultado você já viu acontecer, com você ou com alguém que você ajudou, que prova que essa transformação é possível? Me conta o caso."},
- {id:"q4_9",n:"4.9",ch:4,kind:"text",q:"O que você não promete? O que não depende só do seu produto, ou exige avaliação individual?"},
+ P_INFO("c4_intro",4,["Aqui vamos entender o que alguém poderia aprender, resolver ou aperfeiçoar com esse conhecimento. Considere o que você observa na prática.",
+   "Você não precisa inventar uma promessa ou saber escrever uma oferta."]),
+ {id:"q4_1",n:"4.1",ch:4,kind:"text",q:function(){ return (escM("q3_1").indexOf("Ainda não sei")>=0
+     ? "Quais dificuldades ou necessidades você sabe que seu conhecimento sobre [assunto] pode ajudar a resolver?"
+     : "Em relação a [assunto], o que essas pessoas precisam aprender, resolver ou aperfeiçoar?").replace("[assunto]",assunto()); },
+   help:"Conte as dúvidas e dificuldades que você observa."},
+ {id:"q4_2",n:"4.2",ch:4,kind:"text",q:"Em quais situações essa necessidade aparece?",help:"Descreva uma situação de trabalho, de aprendizado ou da vida pessoal em que esse conhecimento faz falta."},
+ {id:"q4_3",n:"4.3",ch:4,kind:"text",q:"O que você observa que essas pessoas já fazem ou procuram para atender a essa necessidade?",
+   help:"Pode mencionar estudos, produtos, serviços, tentativas ou soluções que já utilizam.",none:"Não sei informar"},
+ {id:"q4_4",n:"4.4",ch:4,kind:"text",q:"O que essa dificuldade ou falta de conhecimento impede na prática?",
+   help:"Pode afetar a qualidade do trabalho, a segurança para executar, o tempo, os custos, a autonomia ou outro aspecto."},
+ {id:"q4_5",n:"4.5",ch:4,kind:"text",q:"Depois de aprender e aplicar esse conteúdo, o que a pessoa poderá fazer que hoje não consegue, ou fazer melhor?"},
+ {id:"q4_6",n:"4.6",ch:4,kind:"choice",q:"Pela sua experiência, é possível estimar quanto tempo alguém precisaria para perceber uma primeira mudança?",
+   opts:["Dias","Semanas","Meses","Depende das condições de cada pessoa","Não tenho referência para estimar"],extra:"O que precisa acontecer para essa mudança ser possível? (opcional)"},
+ {id:"q4_7",n:"4.7",ch:4,kind:"text",q:"Quais resultados dependem de outros fatores, de prática adicional ou de acompanhamento individual?"},
 
  /* ---------- Capítulo 5 ---------- */
- P_INFO("c5_intro",5,"Capítulo 5: O seu jeito de ensinar",[
-   "A gente já sabe a sua história, o que você sabe ensinar, para quem e qual transformação você promete. Agora vamos ao seu jeito de fazer isso acontecer.",
-   "Você não precisa inventar um método novo. Você já tem um jeito de trabalhar, de atender, de resolver. É esse jeito, que para você já virou automático, que a gente vai colocar em passos claros, para outra pessoa conseguir seguir.",
-   "Pensa como se você estivesse ensinando essa pessoa do seu lado, um passo de cada vez."]),
- {id:"q5_1",n:"5.1",ch:5,kind:"text",q:function(){ return "Quando você faz "+hab()+", ou ajuda alguém com isso, por onde você começa? Qual é o primeiro passo de verdade?"; }},
- {id:"q5_2",n:"5.2",ch:5,kind:"text",min:120,q:"E depois? Me conta a sequência completa, na ordem que você faz hoje. Pode listar sem se preocupar com nome bonito.",
-   deep:"Você avalia o quê, exatamente? Olha quais sinais? Decide com base em quê? Me conta um caso em que isso fez diferença."},
- {id:"q5_3",n:"5.3",ch:5,kind:"text",q:"Em cada etapa, o que a pessoa precisa entender ou fazer? Tem alguma prática, exercício ou decisão que ela precisa tomar?"},
- {id:"q5_4",n:"5.4",ch:5,kind:"text",q:"Onde as pessoas mais erram ou travam em cada etapa? O que você sempre precisa corrigir?"},
- {id:"q5_5",n:"5.5",ch:5,kind:"text",min:120,q:"O que você faz de diferente? Qual é o seu olhar, o seu critério, a decisão que você toma e que não é óbvia para quem está aprendendo?",
-   deep:"Você avalia o quê, exatamente? Olha quais sinais? Decide com base em quê? Me conta um caso em que isso fez diferença."},
- {id:"q5_6",n:"5.6",ch:5,kind:"multi",q:"Você já tem algum material disso?",opts:["Anotações","Protocolos ou checklists","Aulas ou áudios","Atendimentos ou casos registrados","Nada ainda, está tudo na minha cabeça"],exclusive:["Nada ainda, está tudo na minha cabeça"]},
- {id:"q5_refs",n:"5.refs",ch:5,kind:"refs"},
+ P_INFO("c5_intro",5,["Agora precisamos entender como você organiza esse conhecimento na prática.",
+   "Não é necessário chegar com um método pronto nem com aulas definidas. Conte como você faz, explica ou conduz esse trabalho hoje."]),
+ {id:"q5_1",n:"5.1",ch:5,kind:"text",q:comAssunto("Como você organiza a aplicação de [assunto]? Descreva as principais etapas, na ordem em que acontecem.")},
+ {id:"q5_2",n:"5.2",ch:5,kind:"text",q:"O que precisa ser entendido ou feito em cada etapa?",help:"Pode mencionar explicações, práticas, exercícios, ferramentas ou decisões."},
+ {id:"q5_3",n:"5.3",ch:5,kind:"text",q:"Quais erros ou dificuldades você observa com mais frequência quando alguém está aprendendo ou executando essas etapas?",
+   none:"Ainda não tenho experiência ensinando ou acompanhando outras pessoas"},
+ {id:"q5_4",n:"5.4",ch:5,kind:"text",q:"Como você decide o que fazer em cada situação? O que considera mais importante no seu jeito de fazer?"},
+ {id:"q5_5",n:"5.5",ch:5,kind:"multi",q:"Quais materiais você já tem sobre esse assunto?",
+   opts:["Anotações ou textos","Protocolos, processos ou checklists","Apresentações","Aulas, vídeos ou áudios","Modelos, planilhas ou ferramentas","Registros de projetos ou casos, sem dados pessoais","Ainda não organizei materiais"],exclusive:["Ainda não organizei materiais"]},
+ {id:"q5_6",n:"5.6",ch:5,kind:"refs",q:"Quais são 3 profissionais ou produtos da sua área que você considera boas referências?",none:"Não tenho referências para informar"},
 
  /* ---------- Capítulo 6 ---------- */
- P_INFO("c6_intro",6,"Capítulo 6: Seu jeito de aparecer e de entregar",[
-   "Antes de seguir, preciso te falar uma coisa importante: pessoas compram de pessoas.",
-   "A sua história, que a gente construiu lá no começo, é o seu diferencial. É o seu rosto e a sua voz que geram confiança, conexão e fazem você ser reconhecida como referência no que você ensina. Sem aparecer, até dá para vender, mas o caminho costuma ser mais difícil e mais lento, porque falta justamente essa ligação com quem compra.",
-   "Então a minha recomendação é que você seja a cara do seu negócio. Não precisa ser perfeita, nem aparecer o tempo todo. Precisa ser você, de um jeito que caiba na sua rotina. Agora me conta como isso funciona para você hoje."]),
- {id:"q6_1",n:"6.1",ch:6,kind:"choice",q:"O que você ensina precisa ser mostrado na prática, com imagem, ou dá para explicar só falando e escrevendo?",opts:["Preciso mostrar na prática","Dá para explicar falando ou escrevendo","Um pouco dos dois"]},
- {id:"q6_2",n:"6.2",ch:6,kind:"choice",q:"Hoje, quanto você se sente pronta para ser a cara do seu negócio?",opts:["Quero aparecer desde o início","Quero começar aos poucos e aumentar","Por enquanto só voz, mãos ou tela","Não quero aparecer mesmo assim"]},
- {id:"q6_3",n:"6.3",ch:6,kind:"multi",q:"O que mais te trava para aparecer?",opts:["Vergonha","Medo de julgamento","Não sei o que falar","Dificuldade em falar para a câmera","Privacidade e família","Falta de tempo para produzir","Nada, eu gosto de aparecer"],exclusive:["Nada, eu gosto de aparecer"]},
- {id:"q6_4",n:"6.4",ch:6,kind:"text",q:"Quanto tempo você tem por semana para produzir? Para gravar vídeos, como é a sua realidade hoje? Quantas vezes por semana ou por mês você conseguiria gravar? Dá para gravar vários de uma vez, em lote? Você tem um lugar e um celular para isso? Alguém te ajuda a gravar ou editar?"},
- {id:"q6_5",n:"6.5",ch:6,kind:"choice",q:"Se você tiver um roteiro curto e apoio no que falar, toparia gravar vídeos curtos aparecendo?",opts:["Sim","Talvez","Não"]},
- {id:"q6_6",n:"6.6",ch:6,kind:"choice",q:"Você quer dar algum suporte?",opts:["Nenhum, produto totalmente gravado","Dúvidas por mensagem, com limite claro","Encontros ao vivo de tempos em tempos","Avaliação individual, separada e limitada"]},
- {id:"q6_7",n:"6.7",ch:6,kind:"choice",q:"Em quanto tempo você consegue deixar a primeira versão pronta, com o que você já tem hoje?",opts:["Até 1 semana","Até 2 semanas","Até 1 mês","Mais de 1 mês"]},
+ P_INFO("c6_intro",6,["O formato recomendado precisa funcionar para o conteúdo e para a sua realidade.",
+   "Vamos entender como você pode produzir os materiais e qual disponibilidade tem para entregar o produto."]),
+ {id:"q6_1",n:"6.1",ch:6,kind:"choice",q:comAssunto("Para ensinar [assunto], é necessário demonstrar alguma prática ou procedimento?"),
+   opts:["Sim, a demonstração visual é importante","Parte precisa de demonstração e parte pode ser explicada","O conteúdo pode ser compreendido por orientações escritas ou faladas","Ainda não sei avaliar"]},
+ {id:"q6_2",n:"6.2",ch:6,kind:"multi",q:"Como você se dispõe a produzir o conteúdo?",
+   opts:["Vídeos aparecendo","Vídeos mostrando a tela","Vídeos mostrando apenas a prática ou as mãos","Áudios","Textos e materiais de aplicação","Ainda preciso conhecer as possibilidades"]},
+ {id:"q6_3",n:"6.3",ch:6,kind:"choice",q:"Quanto tempo por semana você pode dedicar à criação da primeira versão?",opts:["Até 2 horas","De 3 a 5 horas","De 6 a 10 horas","Mais de 10 horas","Minha disponibilidade varia"]},
+ {id:"q6_4",n:"6.4",ch:6,kind:"multi",q:"Quais recursos você tem disponíveis para produzir?",
+   opts:["Celular","Computador","Local para gravar","Microfone","Ajuda para gravar ou editar","Materiais que posso reaproveitar","Preciso de orientação para organizar os recursos"]},
+ {id:"q6_5",n:"6.5",ch:6,kind:"choice",q:"Você pretende oferecer suporte a quem comprar?",
+   opts:["Não pretendo oferecer suporte","Dúvidas por mensagem, com limites definidos","Acompanhamento individual limitado","Ainda não sei"]},
+ {id:"q6_5b",n:"6.5b",ch:6,kind:"text",cls:"short",show:function(){ return ["Dúvidas por mensagem, com limites definidos","Acompanhamento individual limitado"].indexOf(esc("q6_5"))>=0; },
+   q:"Quanto tempo por semana você poderia dedicar a esse atendimento?"},
+ {id:"q6_6",n:"6.6",ch:6,kind:"text",opt:true,q:"Existe alguma condição ou restrição da sua rotina, da sua vida pessoal ou dos seus recursos que devemos considerar?",
+   help:"Compartilhe apenas o que desejar. Resposta opcional."},
+ {id:"q6_7",n:"6.7",ch:6,kind:"choice",q:"Quando gostaria de ter a primeira versão disponível?",opts:["Em até uma semana","Em até duas semanas","Em até um mês","Em um prazo maior","Ainda não defini"]},
 
  /* ---------- Capítulo 7 ---------- */
- P_INFO("c7_intro",7,"Capítulo 7: A oferta",[
-   "Seu produto já tem história, público, transformação, método e formato. Agora vamos transformar isso numa oferta clara: o que a pessoa compra, o que ela recebe e quanto custa.",
-   "Você não precisa saber precificar, isso é comigo. Eu vou te pedir só os fatos da sua realidade, e a partir deles eu monto a oferta com você.",
-   "Oferta boa não é a que promete mais. É a que a pessoa entende rápido, acredita porque vem da sua história e da sua prática, e sabe exatamente o que vai receber."]),
- {id:"q7_1",n:"7.1",ch:7,kind:"choicetext",q:"Você já tem alguma ideia de nome?",opts:["Sim","Não"],tlabel:"Escreve aqui.",textOnly:"Sim"},
- {id:"q7_2",n:"7.2",ch:7,kind:"textnone",q:"Quanto você cobra hoje por um atendimento, uma consulta ou um serviço parecido com o que esse produto ensina?",none:"Ainda não cobro ou não atendo"},
- {id:"q7_3",n:"7.3",ch:7,kind:"textnone",q:"Pelo que você vê na sua prática, quanto essa pessoa já investe hoje tentando resolver isso?",none:"Não sei"},
- {id:"q7_4",n:"7.4",ch:7,kind:"textnone",q:"Quais dúvidas ou medos você ouve de clientes, pacientes ou colegas antes de começar algo assim?",none:"Nunca ouvi"},
- {id:"q7_5",n:"7.5",ch:7,kind:"multi",q:"Onde as pessoas te encontram hoje?",opts:["Tenho Instagram com audiência","Tenho clientes ou pacientes hoje","Tenho uma lista de contatos","Estou começando do zero"],exclusive:["Estou começando do zero"]},
+ P_INFO("c7_intro",7,["Você não precisa saber precificar nem chegar com uma oferta pronta.",
+   "Vamos reunir informações que ajudam a recomendar o nome, o preço e a apresentação do seu infoproduto."]),
+ {id:"q7_1",n:"7.1",ch:7,kind:"choice",q:"Você já tem algum nome em mente?",opts:["Sim","Não"],campos:{"Sim":"Qual nome?"}},
+ {id:"q7_2",n:"7.2",ch:7,kind:"choice",q:comAssunto("Você já vende algum serviço ou produto relacionado a [assunto]?"),opts:["Sim","Não"],campos:{"Sim":"O que você vende e quanto cobra atualmente?"}},
+ {id:"q7_3",n:"7.3",ch:7,kind:"text",q:"Você conhece produtos, serviços ou formações que esse público compra para atender a essa necessidade?",
+   help:"Se souber, informe exemplos e preços aproximados.",none:"Não conheço ou não sei os preços"},
+ {id:"q7_4",n:"7.4",ch:7,kind:"text",q:"Quais dúvidas ou receios você já ouviu de pessoas interessadas nesse assunto?",none:"Ainda não tive contato com essas dúvidas"},
 
  /* ---------- Capítulo 8 ---------- */
- P_INFO("c8_intro",8,"Capítulo 8: Caminho de venda",["Última etapa. Preciso de três fatos sobre o seu tempo e o seu orçamento para indicar o melhor caminho para começar a vender."]),
- {id:"q8_1",n:"8.1",ch:8,kind:"choice",q:"Quanto tempo por semana você consegue dedicar a produzir conteúdo?",opts:["Até 2 horas","3 a 5 horas","6 a 10 horas","Mais de 10 horas"]},
- {id:"q8_2",n:"8.2",ch:8,kind:"choice",q:"Você já produz conteúdo sobre esse tema? Com que frequência?",opts:["Não produzo","Às vezes","Toda semana","Todo dia"]},
- {id:"q8_3",n:"8.3",ch:8,kind:"choice",q:"Você tem algum valor para anúncio agora?",opts:["Não tenho","Tenho pouco","Tenho um valor definido"]},
+ P_INFO("c8_intro",8,["Para recomendar um caminho de venda, precisamos considerar como você alcança pessoas hoje, seu tempo e seu orçamento."]),
+ {id:"q8_1",n:"8.1",ch:8,kind:"multi",q:"Onde você consegue alcançar pessoas que poderiam se interessar por esse assunto?",
+   opts:["Instagram","Outra rede social","Clientes ou pacientes atuais","Contatos profissionais","Lista de e-mail","Contatos ou grupos de WhatsApp com autorização para comunicação","Outro canal","Ainda não tenho acesso a esse público"],
+   exclusive:["Ainda não tenho acesso a esse público"],campos:{"Outra rede social":"Qual rede social?","Outro canal":"Qual canal?"}},
+ {id:"q8_2",n:"8.2",ch:8,kind:"choice",q:comAssunto("Você já publica conteúdo sobre [assunto]?"),opts:["Não publico","Publico ocasionalmente","Publico toda semana","Publico com frequência ao longo da semana"]},
+ {id:"q8_3",n:"8.3",ch:8,kind:"choice",q:"Como você se dispõe a aparecer na divulgação?",opts:["Posso aparecer em vídeos","Prefiro começar aos poucos","Prefiro voz, tela ou demonstrações","Não quero aparecer"]},
+ {id:"q8_4",n:"8.4",ch:8,kind:"choice",q:"Quanto tempo por semana você pode dedicar à divulgação e às vendas?",opts:["Até 2 horas","De 3 a 5 horas","De 6 a 10 horas","Mais de 10 horas","Minha disponibilidade varia"]},
+ {id:"q8_5",n:"8.5",ch:8,kind:"choice",q:"Qual valor você tem disponível para testar anúncios neste início?",opts:["Tenho um valor aproximado","Não tenho orçamento para anúncios agora","Ainda não defini um valor"],campos:{"Tenho um valor aproximado":"Valor aproximado em reais"}},
  {id:"final",ch:8,kind:"final"}
 ];
 
@@ -261,7 +261,7 @@ var VIDEO_ROTEIRO = [
 var mem = null;
 function load(){ try{ var r = localStorage.getItem(CFG.CHAVE); if(r) return JSON.parse(r);}catch(e){ if(mem) return mem; } return null; }
 function save(){ try{ localStorage.setItem(CFG.CHAVE, JSON.stringify(S)); }catch(e){ mem = S; } }
-function novoEstado(){ return {sid:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7), step:"dados", a:{}, nome:"", email:"", consent:false, sent:{}, done:false, skill:"", ex:Math.floor(Math.random()*3)}; }
+function novoEstado(){ return {sid:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7), step:"dados", a:{}, nome:"", email:"", consent:false, sent:{}, done:false}; }
 
 function visiveis(){ return STEPS.filter(function(s){ return !s.show || s.show(); }); }
 function stepById(id){ for(var i=0;i<STEPS.length;i++) if(STEPS[i].id===id) return STEPS[i]; return null; }
@@ -282,111 +282,65 @@ function mkTextarea(val, cls, onchange, ph){
 
 /* ====================== LÓGICA DE RESPOSTA ====================== */
 function ans(id){ if(!S.a[id]) S.a[id]={}; return S.a[id]; }
-function textoFraco(step, a){
-  var v=(a.v||"").trim();
-  if(step.shortFn) return step.shortFn(v);
-  if(step.min) return v.length < step.min;
-  return false;
-}
-function totalFraco(step,a){
-  var v = ((a.v||"")+" "+(a.d||"")).trim();
-  if(step.shortFn){ return step.shortFn(((a.v||"")+"\n"+(a.d||"")).trim()); }
-  return v.length < (step.min||0);
-}
+function cheio(v){ return !!(v||"").trim(); }
+function qTexto(step){ return txt(step.q); }
+function marcados(step,a){ return step.kind==="multi" ? (a.c||[]) : (a.c?[a.label||a.c]:[]); }
+function camposAtivos(step,a){ if(!step.campos) return []; return marcados(step,a).filter(function(o){ return step.campos[o]; }); }
 
-/* validação por tipo: devolve {ok, msg, deep:boolean} */
 function validar(step){
-  var a = ans(step.id), msg = "Essa pergunta precisa de uma resposta para continuar.";
-  var k = step.kind;
-  if (k==="text" || k==="dor" || k==="skillshort"){
-    var v=(a.v||"").trim();
-    if (!step.opt && !v) return {ok:false,msg:msg};
-    if (k==="dor"){ /* campo extra do nível "atua" */ if(nivel()==="atua" && !(a.x||"").trim()) return {ok:false,msg:msg}; }
-    if (v && (step.min||step.shortFn) && textoFraco(step,a) && !a.deepShown) return {ok:true,deep:true};
-    return {ok:true};
+  var a = ans(step.id), k = step.kind, nao={ok:false,msg:"Essa pergunta precisa de uma resposta para continuar."}, sim={ok:true};
+  if(a.none) return sim;
+  if(k==="text" || k==="curto") return (step.opt || cheio(a.v)) ? sim : nao;
+  if(k==="choice" || k==="multi"){
+    if(k==="choice" ? !a.c : !(a.c&&a.c.length)) return nao;
+    var falta=camposAtivos(step,a).some(function(o){ return !cheio((a.f||{})[o]); });
+    return falta ? {ok:false,msg:"Preencha o campo da opção que você marcou para continuar."} : sim;
   }
-  if (k==="choice"){ if(!a.c) return {ok:false,msg:msg}; return {ok:true}; }
-  if (k==="multi"){ if(!a.c || !a.c.length) return {ok:false,msg:msg}; return {ok:true}; }
-  if (k==="choicetext"){
-    var sel = step.multi ? (a.c&&a.c.length) : a.c;
-    if(!sel) return {ok:false,msg:msg};
-    var needText = step.textOnly ? (a.c===step.textOnly) : !step.textOpt;
-    var tv=(a.t||"").trim();
-    if (needText && !tv) return {ok:false,msg:msg};
-    if (step.min && tv && tv.length<step.min && !a.deepShown) return {ok:true,deep:true};
-    return {ok:true};
+  if(k==="campos") return step.partes.every(function(_,i){ return cheio((a.p||[])[i]); }) ? sim
+      : {ok:false,msg:"Preencha os três campos, ou marque a opção no final."};
+  if(k==="pick"){
+    if(a.c==="__outro") return cheio(a.v) ? sim : nao;
+    return (a.c && lista().indexOf(a.c)>=0) ? sim : nao;
   }
-  if (k==="textnone"){
-    if(a.none) return {ok:true};
-    if(!(a.v||"").trim()) return {ok:false,msg:msg};
-    return {ok:true};
+  if(k==="refs"){
+    var r=a.r||[]; for(var i=0;i<3;i++){ if(!r[i]||!cheio(r[i].n)||!cheio(r[i].w)) return {ok:false,msg:"Preencha as três referências, ou marque que não tem referências para informar."}; }
+    return sim;
   }
-  if (k==="aplicou"){
-    if(!a.c || !a.c.length) return {ok:false,msg:msg};
-    if (a.c.indexOf(APL[4])<0 && !(a.qtd||"").trim()) return {ok:false,msg:msg};
-    return {ok:true};
-  }
-  if (k==="skillpick"){
-    if (isC()){ if(!a.c) return {ok:false,msg:msg}; if(a.c==="__outra" && !(a.v||"").trim()) return {ok:false,msg:msg}; }
-    else if(!(a.v||"").trim()) return {ok:false,msg:msg};
-    return {ok:true};
-  }
-  if (k==="refs"){
-    if (a.none) return {ok:true};
-    var r=a.r||[];
-    for (var i=0;i<3;i++){ if(!r[i] || !(r[i].n||"").trim() || !(r[i].w||"").trim()) return {ok:false,msg:"Preenche o nome e o que você admira nas três referências, ou marca que ainda não tem."}; }
-    return {ok:true};
-  }
-  return {ok:true};
-}
-
-function qTexto(step){
-  if (step.kind==="dor"){
-    var n=nivel();
-    if(n==="inicio") return "Qual é a maior dificuldade dela hoje em "+hab()+"? O que ela ainda não sabe fazer com segurança?";
-    if(n==="atua") return "O que ela ainda não domina em "+hab()+"? Qual técnica, atualização ou nível de resultado ela quer alcançar e hoje ainda não alcança?";
-    return "Qual é a maior dor ou problema dela hoje? O que incomoda, o que ela queria resolver e não consegue?";
-  }
-  if (step.kind==="aplicou") return "Onde você já aplicou isso?";
-  if (step.kind==="skillpick") return isC() ? "Das coisas que você listou, qual você domina mais e gostaria de ensinar?" : "Das coisas que você contou, qual você domina mais e gostaria de ensinar? Escreve em poucas palavras.";
-  if (step.kind==="refs") return "Para terminar, me conta 3 profissionais ou produtos da sua área que você admira.";
-  return txt(step.q);
+  return sim;
 }
 
 /* ====================== COMPILAÇÃO PARA O PROMPT ====================== */
 function fmtResp(step,a){
+  if(a.none) return step.none;
   var k=step.kind, out="";
-  if(k==="choice") out=a.c;
-  else if(k==="multi") out=(a.c||[]).join("; ");
-  else if(k==="choicetext") out=(step.multi?(a.c||[]).join("; "):a.c)+(a.t?" | "+a.t:"");
-  else if(k==="textnone") out=a.none?a.none:a.v;
-  else if(k==="aplicou") out=(a.c||[]).join("; ")+(a.qtd?" | Quantas vezes: "+a.qtd:"");
-  else if(k==="skillpick") out=(isC()&&a.c&&a.c!=="__outra")?a.c:a.v;
-  else if(k==="refs"){ out=a.none?"Não tem referências ainda": (a.r||[]).map(function(r,i){return (i+1)+") "+(r.n||"")+" | "+(r.l||"")+" | admira: "+(r.w||"");}).join("\n"); }
-  else { out=a.v||""; if(k==="dor"&&a.chips&&a.chips.length) out="[Apoio marcado: "+a.chips.join("; ")+"] "+out; if(a.x) out+="\nO que essa nova técnica muda na prática dela: "+a.x; }
-  if(a.d && a.d.trim()) out+="\n(Aprofundamento) "+a.d;
+  if(k==="choice"||k==="multi"){
+    out=marcados(step,a).map(function(o){ var f=(a.f||{})[o]; return o+((step.campos&&step.campos[o]&&cheio(f))?" ("+f.trim()+")":""); }).join("; ");
+    if(step.extra && cheio(a.t)) out+="\nO que precisa acontecer: "+a.t.trim();
+  }
+  else if(k==="pick") out = a.c==="__outro" ? a.v : a.c;
+  else if(k==="campos") out=step.partes.map(function(p,i){ return p+" "+((a.p||[])[i]||"").trim(); }).join("\n");
+  else if(k==="refs") out=(a.r||[]).map(function(r,i){ return (i+1)+") "+(r.n||"")+" | relevante: "+(r.w||""); }).join("\n");
+  else out=cheio(a.v) ? a.v.trim() : "(não respondeu, pergunta opcional)";
   return out;
 }
 function compilar(ateCap){
-  var vis=visiveis(), linhas=[], fracos=[], capAtual=-1;
+  var linhas=[], capAtual=-1;
   linhas.push("DADOS DA COMPRADORA: "+S.nome+" | "+S.email);
-  linhas.push("CAMINHO NO CAPÍTULO 2: "+(camin()||"-")+" | NÍVEL DO PÚBLICO: "+nivel()+" | HABILIDADE DE REFERÊNCIA: "+hab());
-  vis.forEach(function(s){
+  linhas.push("PONTO DE PARTIDA: "+rota()+" | PÚBLICO MARCADO: "+nivel()+" | ASSUNTO: "+assunto());
+  visiveis().forEach(function(s){
     if(!s.n || s.ch>ateCap) return;
     var a=S.a[s.id]; if(!a) return;
     if(s.ch!==capAtual){ capAtual=s.ch; linhas.push("\nCAPÍTULO "+s.ch+": "+CAPS[s.ch]); }
     linhas.push("["+s.n+"] "+qTexto(s));
     linhas.push("Resposta: "+fmtResp(s,a));
-    if(a.fraco) fracos.push(s.n);
   });
-  linhas.push("\nDADOS FRACOS (respostas que ficaram abaixo do mínimo): "+(fracos.length?fracos.join(", "):"nenhum"));
   return linhas.join("\n");
 }
 
 /* ====================== ENVIO ====================== */
 function enviar(etapa, ateCap){
   var payload={_subject:"Respostas do mapa ("+etapa+"): "+S.nome, etapa:etapa, session_id:S.sid, nome:S.nome, email:S.email,
-    caminho:camin(), nivel_publico:nivel(), habilidade:hab(), respostas:compilar(ateCap)};
+    caminho:rota(), nivel_publico:nivel(), habilidade:assunto(), respostas:compilar(ateCap)};
   if(TESTE) { window.__ultimoEnvio=payload; return Promise.resolve(true); }
   var corpo=JSON.stringify(payload);
   var pForm=fetch(CFG.ENDPOINT,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:corpo}).then(function(r){return r.ok;}).catch(function(){return false;});
@@ -406,25 +360,9 @@ function proximo(cur){
 function anterior(cur){ var vis=visiveis(), i=vis.findIndex(function(s){return s.id===cur.id;}); if(i>0) ir(vis[i-1].id); }
 
 function avancar(step){
-  var r=validar(step), a=ans(step.id);
-  var errBox=document.getElementById("err");
+  var r=validar(step), a=ans(step.id), errBox=document.getElementById("err");
   if(!r.ok){ errBox.textContent=r.msg; return; }
-  errBox.textContent="";
-  if(r.deep){
-    a.deepShown=true; a.deepEsperado=true; save();
-    render(true); return;
-  }
-  /* marca dado fraco */
-  a.fraco=false;
-  if(step.min||step.shortFn){
-    if(step.kind==="choicetext") a.fraco = ((a.t||"")+" "+(a.d||"")).trim().length < step.min;
-    else a.fraco = totalFraco(step,a);
-  }
-  if(step.kind==="aplicou" && a.c && a.c.indexOf(APL[4])>=0) a.fraco=true;
-  a.q=qTexto(step); save();
-  if(step.kind==="skillshort"){ S.skill=(a.v||"").trim(); }
-  if(step.kind==="skillpick"){ S.skill = (isC() && a.c && a.c!=="__outra") ? a.c : (a.v||"").trim(); }
-  proximo(step);
+  errBox.textContent=""; a.q=qTexto(step); save(); proximo(step);
 }
 
 /* ====================== RENDER ====================== */
@@ -442,7 +380,7 @@ function navBtns(step, label, handler, hideBack){
   return el("div",{class:"nav"},[back,next]);
 }
 
-function render(deepJustShown){
+function render(){
   var step=stepById(S.step) || STEPS[0];
   if(step.show && !step.show()){ var v=visiveis(); step=v[0]; S.step=step.id; }
   progresso(step);
@@ -485,89 +423,52 @@ function render(deepJustShown){
   if(k==="final"){ renderFinal(card, step); return; }
 
   /* perguntas */
-  if(step.novo && TESTE){}
   card.appendChild(el("h2",{text:qTexto(step)}));
   if(step.help) card.appendChild(el("p",{class:"help",text:step.help}));
+  if(k==="multi") card.appendChild(el("p",{class:"help",text:"Você pode marcar mais de uma opção."}));
   var focusEl=null;
+  function soltaNone(){ if(a.none){ a.none=false; var b=document.getElementById("nonebtn"); if(b) b.classList.remove("sel"); } }
+  function linha(val,ph,fn){ var i=el("input",{type:"text",maxlength:"200"}); if(ph) i.setAttribute("placeholder",ph); i.value=val||""; i.addEventListener("input",function(){ fn(i.value); save(); }); return i; }
 
-  if(k==="text"||k==="skillshort"){
-    var ph = step.phEx ? "Por exemplo: "+EXEMPLOS_IDEIA[S.ex] : "";
-    if(k==="skillshort"){ var t0=el("input",{type:"text",maxlength:"90"}); t0.value=a.v||""; t0.addEventListener("input",function(){a.v=t0.value;save();}); card.appendChild(t0); focusEl=t0; }
-    else { var t=mkTextarea(a.v,step.cls,function(v){a.v=v;save();},ph); card.appendChild(t); focusEl=t; }
+  if(k==="text"){ var t=mkTextarea(a.v,step.cls,function(v){a.v=v;soltaNone();save();}); t.setAttribute("aria-label",qTexto(step)); card.appendChild(t); focusEl=t; }
+  if(k==="curto"){ var t0=linha(a.v,"",function(v){a.v=v;}); t0.setAttribute("maxlength","90"); t0.setAttribute("aria-label",qTexto(step)); card.appendChild(t0); focusEl=t0; }
+  if(k==="choice"||k==="multi"){
+    card.appendChild(opcoes(step.opts,marcados(step,a),k==="multi",step.exclusive||[],function(v){
+      if(k==="multi") a.c=v; else { a.label=v[0]; a.c=step.codes ? step.codes[step.opts.indexOf(v[0])] : v[0]; }
+      save(); render();
+    }));
+    camposAtivos(step,a).forEach(function(o){
+      card.appendChild(el("label",{class:"l"},[step.campos[o]==="Qual?" ? o+": qual?" : step.campos[o]]));
+      a.f=a.f||{}; var c=linha(a.f[o],"",function(v){a.f[o]=v;}); c.setAttribute("aria-label",o); card.appendChild(c);
+    });
+    if(step.extra && a.c){ card.appendChild(el("label",{class:"l"},[step.extra])); card.appendChild(mkTextarea(a.t,"short",function(v){a.t=v;save();})); }
   }
-  if(k==="dor"){
-    if(nivel()==="cliente"){
-      var apoio=["Não sabe por onde começar","Faz, mas não tem resultado","Tem medo de errar","Falta tempo","Perde dinheiro ou clientes","Está sobrecarregada","Falta confiança"];
-      card.appendChild(el("p",{class:"help",text:"Se ajudar, marca o que se parece com ela e explica abaixo."}));
-      card.appendChild(chips(apoio,a.chips||[],function(v){a.chips=v;save();}));
-    }
-    var td=mkTextarea(a.v,"",function(v){a.v=v;save();}); card.appendChild(td); focusEl=td;
-    if(nivel()==="atua"){
-      card.appendChild(el("label",{class:"l"},["O que essa nova técnica muda na prática dela: no resultado que ela entrega, na segurança, no tipo de cliente que ela passa a atender, no tempo dela?"]));
-      card.appendChild(mkTextarea(a.x,"",function(v){a.x=v;save();}));
-    }
+  if(k==="campos"){
+    a.p=a.p||[];
+    step.partes.forEach(function(p,i){ card.appendChild(el("label",{class:"l"},[p])); var tp=mkTextarea(a.p[i],"short",function(v){a.p[i]=v;soltaNone();save();}); tp.setAttribute("aria-label",p); card.appendChild(tp); });
   }
-  if(k==="choice"){
-    card.appendChild(opcoes(step.opts,a.c?[a.c]:[],false,[],function(v){
-      var val=v[0]; a.c=(step.codes? step.codes[step.opts.indexOf(val)] : val); a.label=val; save(); render();
-    }, step.codes? step.codes.indexOf(a.c)>=0?[step.opts[step.codes.indexOf(a.c)]]:[] : null));
-  }
-  if(k==="multi"){
-    card.appendChild(opcoes(step.opts,a.c||[],true,step.exclusive||[],function(v){a.c=v;save();render();}));
-  }
-  if(k==="choicetext"){
-    var sel = step.multi ? (a.c||[]) : (a.c?[a.c]:[]);
-    card.appendChild(opcoes(step.opts,sel,!!step.multi,[],function(v){ a.c = step.multi? v : v[0]; save(); render(); }));
-    var mostrar = step.textOnly ? (a.c===step.textOnly) : true;
-    if(mostrar){
-      card.appendChild(el("label",{class:"l"},[step.tlabel||"Explica."]));
-      var tt=mkTextarea(a.t,"short",function(v){a.t=v;save();}); card.appendChild(tt); focusEl=null;
-    }
-  }
-  if(k==="textnone"){
-    var tn=mkTextarea(a.v,"short",function(v){a.v=v;a.none=null;save();var b=document.getElementById("nonebtn"); if(b)b.classList.remove("sel");}); card.appendChild(tn);
-    var nb=el("button",{type:"button",id:"nonebtn",class:"opt"+(a.none?" sel":""),onclick:function(){ a.none = a.none?null:step.none; if(a.none){a.v="";} save(); render(); }},[step.none]);
-    card.appendChild(el("div",{class:"opts",style:"margin-top:12px"},[nb]));
-    if(a.none) tn.value="";
-  }
-  if(k==="aplicou"){
-    card.appendChild(opcoes(APL,a.c||[],true,[APL[4]],function(v){a.c=v;save();render();}));
-    if(!(a.c&&a.c.indexOf(APL[4])>=0)){
-      card.appendChild(el("label",{class:"l"},["Mais ou menos quantas vezes?"]));
-      var q=el("input",{type:"text",maxlength:"120"}); q.value=a.qtd||""; q.addEventListener("input",function(){a.qtd=q.value;save();}); card.appendChild(q);
-    }
-  }
-  if(k==="skillpick"){
-    if(isC()){
-      var lst=itens((S.a.q2_C1&&S.a.q2_C1.v)||"").concat([]);
-      var op=lst.slice(0,10); op.push("Outra");
-      var cur = a.c==="__outra" ? "Outra" : a.c;
-      card.appendChild(opcoes(op,cur?[cur]:[],false,[],function(v){ a.c = v[0]==="Outra" ? "__outra" : v[0]; save(); render(); }));
-      if(a.c==="__outra"){ var to=el("input",{type:"text",maxlength:"90",placeholder:"Em poucas palavras"}); to.value=a.v||""; to.addEventListener("input",function(){a.v=to.value;save();}); card.appendChild(to); }
-    } else { var ts=el("input",{type:"text",maxlength:"90"}); ts.value=a.v||""; ts.addEventListener("input",function(){a.v=ts.value;save();}); card.appendChild(ts); focusEl=ts; }
+  if(k==="pick"){
+    var op=lista(); if(step.outro) op=op.concat(["Escrever outro assunto"]);
+    var cur=a.c==="__outro"?"Escrever outro assunto":a.c;
+    card.appendChild(opcoes(op,cur?[cur]:[],false,[],function(v){ a.c = (step.outro&&v[0]==="Escrever outro assunto") ? "__outro" : v[0]; save(); render(); }));
+    if(a.c==="__outro"){ var to=linha(a.v,"Em poucas palavras",function(v){a.v=v;}); to.setAttribute("maxlength","90"); card.appendChild(to); }
   }
   if(k==="refs"){
     a.r=a.r||[{},{},{}];
-    for(var i=0;i<3;i++){ (function(i){
+    [0,1,2].forEach(function(i){
       var blk=el("div",{class:"refblock"},[el("b",{text:"Referência "+(i+1)})]);
-      var f1=el("input",{type:"text",placeholder:"Nome"}); f1.value=a.r[i].n||""; f1.addEventListener("input",function(){a.r[i].n=f1.value;a.none=null;save();});
-      var f2=el("input",{type:"text",placeholder:"Perfil ou link (se tiver)"}); f2.value=a.r[i].l||""; f2.addEventListener("input",function(){a.r[i].l=f2.value;save();});
-      var f3=el("input",{type:"text",placeholder:"O que você admira nela, em uma frase"}); f3.value=a.r[i].w||""; f3.addEventListener("input",function(){a.r[i].w=f3.value;a.none=null;save();});
-      blk.appendChild(f1);blk.appendChild(f2);blk.appendChild(f3); card.appendChild(blk);
-    })(i); }
-    card.appendChild(el("div",{class:"opts"},[el("button",{type:"button",class:"opt"+(a.none?" sel":""),onclick:function(){a.none=!a.none; save(); render();}},["Não tenho referências ainda"])]));
+      blk.appendChild(linha(a.r[i].n,"Nome ou link",function(v){a.r[i].n=v;soltaNone();}));
+      blk.appendChild(linha(a.r[i].w,"O que você considera relevante nessa referência",function(v){a.r[i].w=v;soltaNone();}));
+      card.appendChild(blk);
+    });
   }
-
-  /* aprofundamento */
-  if(a.deepShown && (step.deep)){
-    var dtxt = txt(step.deep);
-    var box=el("div",{class:"deep"},[el("label",{text:dtxt})]);
-    var dt=mkTextarea(a.d,"short",function(v){a.d=v;save();}); box.appendChild(dt); card.appendChild(box);
-    if(deepJustShown) setTimeout(function(){dt.focus();},50);
+  if(step.none){
+    card.appendChild(el("div",{class:"opts",style:"margin-top:12px"},[el("button",{type:"button",id:"nonebtn",class:"opt"+(a.none?" sel":""),onclick:function(){
+      a.none=!a.none; if(a.none){ a.v=""; a.p=[]; a.r=null; } save(); render(); }},[step.none])]));
   }
-  card.appendChild(el("div",{class:"err",id:"err"}));
+  card.appendChild(el("div",{class:"err",id:"err",role:"alert"}));
   card.appendChild(navBtns(step,"Continuar",function(){ avancar(step); }));
-  if(focusEl && !deepJustShown) setTimeout(function(){focusEl.focus({preventScroll:true});},50);
+  if(focusEl && !a.none) setTimeout(function(){focusEl.focus({preventScroll:true});},50);
 }
 
 function opcoes(list, sel, multi, exclusive, onchange, selOverride){
@@ -600,8 +501,8 @@ function chips(list, sel, onchange){
 }
 
 function renderFinal(card, step){
-  card.appendChild(el("h1",{text:"Pronto, você terminou."}));
-  card.appendChild(el("p",{text:"Agora eu analiso tudo o que você me contou, e é a partir daí que o seu infoproduto vai ser desenhado: com a sua carreira, a sua experiência, as suas habilidades, a sua história e o seu jeito, e não um infoproduto genérico. Você recebe o seu projeto por e-mail, depois de concluir o seu mapa. Ele chega como um documento completo, com o que ensinar, para quem, o que o infoproduto promete, como entregar, a oferta e o passo a passo para começar a vender."}));
+  card.appendChild(el("h1",{text:"Você concluiu seu mapa."}));
+  card.appendChild(el("p",{text:"Suas respostas serão analisadas para desenvolver seu Projeto Estratégico de Infoproduto, considerando sua experiência, seus objetivos e sua disponibilidade. Você receberá o documento por e-mail."}));
   var status=el("p",{class:"note",id:"status"});
   card.appendChild(status);
   function mostrarTeste(){
