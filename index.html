@@ -364,17 +364,18 @@ function enviar(etapa, ateCap){
 function comLimite(p,ms,v){ return Promise.race([p,new Promise(function(r){ setTimeout(function(){ r(v); },ms); })]); }
 function conferirCompra(email){
   return comLimite(fetch(CFG.MAKE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({etapa:"conferir",email:email})})
-    .then(function(r){ return r.text(); }).then(function(t){ return t.indexOf("compra=true")>=0 ? "sim" : (t.indexOf("compra=false")>=0 ? "nao" : "falha"); })
+    .then(function(r){ return r.text(); }).then(function(t){ return t.indexOf("situacao=Projeto enviado")>=0 ? "usado" : t.indexOf("compra=true")>=0 ? "sim" : (t.indexOf("compra=false")>=0 ? "nao" : "falha"); })
     .catch(function(){ return "falha"; }),12000,"falha");
 }
 var falhas=0;
-function exigirCompra(email,seguir){
+function exigirCompra(email,seguir,sempre){
   var er=document.getElementById("err"), b=document.getElementById("next"), rot=b.textContent;
-  if((S.compraOk||"")===email.toLowerCase()){ seguir(); return; }
+  if(!sempre && (S.compraOk||"")===email.toLowerCase()){ seguir(); return; }
   er.textContent=""; b.disabled=true; b.textContent="Conferindo o e-mail...";
   conferirCompra(email).then(function(r){
     b.disabled=false; b.textContent=rot;
     if(r==="sim"){ falhas=0; S.compraOk=email.toLowerCase(); save(); seguir(); return; }
+    if(r==="usado"){ er.textContent="O seu projeto já foi criado e enviado para este e-mail. Se não encontrou, olhe também o spam ou escreva para contato@jessicalutti.com."; return; }
     if(r==="nao"){ er.textContent="Não encontramos nenhuma compra com este e-mail. Confira se é o mesmo que você usou na Hotmart e se está escrito certinho. Se você acabou de comprar, espere alguns minutos e tente de novo."; return; }
     falhas++;
     if(falhas>=3){ falhas=0; seguir(); return; }
@@ -431,6 +432,7 @@ function render(){
   if(k==="dados"){
     card.appendChild(el("h1",{text:"Antes de começar"}));
     card.appendChild(el("p",{text:"Preciso só de duas informações para o projeto chegar até você."}));
+    card.appendChild(el("p",{text:"Cada compra dá direito a um projeto. Responda com calma: você pode parar, voltar e mudar o que quiser até enviar."}));
     var n=el("input",{type:"text",id:"nome",autocomplete:"name"}); n.value=S.nome||"";
     var m=el("input",{type:"email",id:"email",autocomplete:"email"}); m.value=S.email||"";
     card.appendChild(el("label",{class:"l",for:"nome"},["Nome"])); card.appendChild(n);
@@ -459,13 +461,13 @@ function render(){
     card.appendChild(el("p",{text:"O seu projeto será enviado para este e-mail. Confira se é o mesmo da sua compra na Hotmart e se está escrito certinho."}));
     var ce=el("input",{type:"email",id:"email2",autocomplete:"email"}); ce.value=S.email||"";
     card.appendChild(el("label",{class:"l",for:"email2"},["E-mail da sua compra na Hotmart"])); card.appendChild(ce);
-    card.appendChild(el("p",{class:"note",style:"margin-top:12px",text:"Se quiser rever alguma resposta, use o botão Voltar. Tudo o que você respondeu fica salvo."}));
+    card.appendChild(el("p",{class:"note",style:"margin-top:12px",text:"O seu projeto será desenhado a partir destas respostas, e depois do envio elas não podem mais ser alteradas. Se quiser rever alguma, use o botão Voltar."}));
     card.appendChild(el("div",{class:"err",id:"err"}));
     card.appendChild(navBtns(step,"Confirmar e enviar",function(){
       var em=ce.value.trim(), er=document.getElementById("err");
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ er.textContent="Confere o e-mail, parece que está incompleto."; return; }
       if(S.done && em.toLowerCase()===(S.enviadoPara||S.email||"").toLowerCase()){ er.textContent="Suas respostas já foram enviadas para este e-mail."; return; }
-      exigirCompra(em,function(){ S.email=em; S.done=false; save(); proximo(step); });
+      exigirCompra(em,function(){ S.email=em; S.done=false; save(); proximo(step); },true);
     }));
     return;
   }
